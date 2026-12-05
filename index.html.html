@@ -1,0 +1,1877 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twist and Pour — App Prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+.tp-breath{animation:tpBreath 2.4s ease-in-out infinite}
+.tp-chips::-webkit-scrollbar{display:none}
+.tp-msg{animation:tpIn .3s ease-out both}
+.tp-screen>*:nth-child(2){animation-delay:.05s}.tp-screen>*:nth-child(3){animation-delay:.1s}
+.tp-screen>*:nth-child(4){animation-delay:.15s}
+.tp-screen>*:nth-child(4){animation-delay:.15s}.tp-screen>*:nth-child(5){animation-delay:.2s}
+.tp-screen>*{animation:tpIn .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes tpBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes tpIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+a{color:#0E6E66;text-decoration:none}a:hover{color:#0A524C}
+button,a,label,input{transition:transform .16s cubic-bezier(.3,.7,.4,1.4),background-color .25s ease,color .25s ease,border-color .25s ease,box-shadow .25s ease,opacity .2s}
+button,input{font-family:inherit}button{cursor:pointer}
+button:active,a[href]:active,label:active{transform:scale(.95)}
+button:hover,a[href]:hover{box-shadow:0 4px 14px rgba(28,43,51,.12)}
+button{font-family:inherit;cursor:pointer}
+nav a:hover{box-shadow:none}nav a:active svg{transform:translateY(-2px)}
+span,div{transition:background-color .3s ease,color .3s ease,border-color .3s ease}
+html{background:#E7E2D8}
+[hidden]{display:none!important}
+.shell{min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:16px;padding:28px 16px 40px;box-sizing:border-box;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1C2B33}
+.shell h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em;text-align:center}
+.shell p.sub{margin:0;font-size:13px;color:#4F5A63;text-align:center;max-width:520px;line-height:1.5}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.bar .pl{font-size:13px;font-weight:800;padding:6px 12px;border-radius:12px;background:#FFFFFF;border:1px solid #CFC9BD}
+body[data-plan=premium] .bar .pl{background:#1C2B33;color:#F6D9A8;border-color:#1C2B33}
+.bar button{height:34px;padding:0 14px;border-radius:17px;border:1px solid #1C2B33;background:transparent;font:700 13px 'Plus Jakarta Sans',system-ui,sans-serif;color:#1C2B33;cursor:pointer}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tabs button{height:36px;padding:0 14px;border-radius:18px;border:1px solid #CFC9BD;background:#FFFFFF;font:600 13px 'Plus Jakarta Sans',system-ui,sans-serif;color:#1C2B33;cursor:pointer}
+.tabs button[aria-current=page]{background:#1C2B33;color:#FFFFFF;border-color:#1C2B33}
+.phone{width:390px;height:844px;border-radius:48px;overflow:hidden;box-shadow:0 0 0 10px #1C2B33,0 30px 60px rgba(28,43,51,.35);position:relative;background:#F5F3EE}
+.choose{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;max-width:820px}
+.plan{width:340px;box-sizing:border-box;background:#FFFFFF;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:14px;border:1px solid #DDD7CB}
+.plan.pr{background:#1C2B33;color:#FFFFFF;border-color:#1C2B33}
+.plan h2{margin:0;font-size:20px;font-weight:800}
+.plan .price{font-size:30px;font-weight:800;letter-spacing:-.02em}.plan .price small{font-size:14px;font-weight:600;opacity:.75}
+.plan .note{font-size:13px;line-height:1.5;opacity:.8;margin:0}
+.plan ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.plan li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4}.plan li svg{flex-shrink:0;margin-top:2px}
+.plan.pr li svg[stroke="#0E6E66"]{stroke:#8FD6CB}
+.plan button{margin-top:auto;height:50px;border-radius:14px;border:none;font:800 15px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;transition:transform .16s cubic-bezier(.3,.7,.4,1.4)}
+.plan button:active{transform:scale(.96)}
+.plan.fr button{background:#F0ECE4;color:#1C2B33}.plan.pr button{background:#F6D9A8;color:#1C2B33}
+.tag{align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:8px;background:#F6D9A8;color:#1C2B33}
+#upsell{position:absolute;inset:0;background:rgba(28,43,51,0);display:flex;align-items:flex-end;z-index:20;transition:background .25s}
+#upsell.on{background:rgba(28,43,51,.55)}
+#upsell .sh{position:relative;width:100%;box-sizing:border-box;background:#FFFFFF;border-radius:28px 28px 0 0;padding:14px 22px 34px;display:flex;flex-direction:column;gap:12px;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1C2B33}
+#upsell.on .sh{transform:none}
+#upsell .grab{width:40px;height:5px;border-radius:3px;background:#DDD7CB;align-self:center}
+#upsell h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+#upsell p{margin:0;font-size:14px;color:#3E4A52;line-height:1.5}
+#upsell ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#upsell li{display:flex;gap:10px;font-size:14px;line-height:1.4}#upsell li svg{flex-shrink:0;margin-top:2px}
+#upsell .pr{display:flex;align-items:baseline;gap:8px;background:#F5F3EE;border-radius:14px;padding:12px 14px}
+#upsell .pr b{font-size:24px;font-weight:800}#upsell .pr span{font-size:13px;color:#5B6670}
+#upsell button{height:50px;border-radius:14px;font:800 15px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;transition:transform .16s cubic-bezier(.3,.7,.4,1.4)}
+#upsell button:active{transform:scale(.96)}
+#up-buy{border:none;background:#0E6E66;color:#FFFFFF}#up-later{border:1px solid #CFC9BD;background:#FFFFFF;color:#1C2B33}
+#up-close{position:absolute;right:18px;top:16px;width:44px;height:44px;border-radius:22px;border:none;background:#F0ECE4;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:#1C2B33;color:#fff;padding:10px 16px;border-radius:12px;font:600 13px 'Plus Jakarta Sans',system-ui,sans-serif;transition:all .25s;pointer-events:none;z-index:50}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:440px){.shell{padding:0;gap:0}#app .shell-head{display:none}.phone{border-radius:0;box-shadow:none;width:100vw;height:100vh}.choose{padding:24px 16px}}
+@media (prefers-reduced-motion:reduce){#upsell,#upsell .sh{transition:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div id="chooser" style="display:flex;flex-direction:column;align-items:center;gap:20px">
+    <h1>Twist and Pour — companion app</h1>
+    <p class="sub">Choose a plan to try the prototype. Health guidance shown is general information based on CDC and AAP sources and is not medical advice.</p>
+    <div class="choose">
+      <section class="plan fr" aria-labelledby="h-free">
+        <h2 id="h-free">Free plan</h2>
+        <div class="price">$0</div>
+        <p class="note">Included with every Twist and Pour cap.</p>
+        <ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E6E66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Cap tracker &amp; mixed-bottle timer</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E6E66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Paced feeding timer &amp; age guide</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E6E66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Emergency info, recall alerts, cleaning guide</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E6E66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Feed log (7 days), 1 trip, 3 AI questions/day</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A939A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg><span>Trends &amp; PDF report</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A939A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg><span>Paced feed history &amp; alerts</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A939A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg><span>Unlimited trips &amp; nursing-room map</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A939A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg><span>Member price on video visits</span></li></ul>
+        <button data-pick="free">Continue with Free</button>
+      </section>
+      <section class="plan pr" aria-labelledby="h-prem">
+        <span class="tag">3 months free with your cap</span>
+        <h2 id="h-prem">Premium plan</h2>
+        <div class="price">$4.99 <small>/ month</small></div>
+        <p class="note">Everything in Free, plus:</p>
+        <ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E6E66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Full feed history, trends &amp; PDF report</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E6E66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Paced feed history, pace alerts &amp; audio prompts</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E6E66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Unlimited trips, time zones &amp; nursing-room map</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E6E66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Unlimited AI using your baby’s log</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E6E66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Member price on pediatrician video visits</span></li></ul>
+        <button data-pick="premium">Continue with Premium</button>
+      </section>
+    </div>
+  </div>
+  <div id="app" hidden style="display:flex;flex-direction:column;align-items:center;gap:14px">
+    <div class="shell-head" style="display:flex;flex-direction:column;align-items:center;gap:12px">
+      <div class="bar"><span class="pl" id="planlabel">Free plan</span><button id="switch">Switch plan</button></div>
+      <div class="tabs" role="navigation" aria-label="Screens"></div>
+    </div>
+    <div class="phone">
+      <div id="screen"></div>
+      <div id="upsell" hidden>
+        <div class="sh" role="dialog" aria-modal="true" aria-labelledby="up-title">
+          <span class="grab" aria-hidden="true"></span>
+          <button id="up-close" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1C2B33" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+          <span class="tag" style="background:#1C2B33;color:#F6D9A8">Premium</span>
+          <h2 id="up-title">Unlock Premium</h2>
+          <p id="up-feature">This is a Premium feature.</p>
+          <ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E6E66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Full feed history, trends &amp; PDF report</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E6E66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Paced feed history &amp; pace alerts</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E6E66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Unlimited trips &amp; nursing-room map</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E6E66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Unlimited AI + member price on video visits</span></li></ul>
+          <div class="pr"><b>$4.99</b><span>/ month · first 3 months free with your cap · cancel anytime</span></div>
+          <button id="up-buy">Start 3-month free trial</button>
+          <button id="up-later">Not now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+<template id="tpl-free-Main"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F3EE; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C2B33; display: flex; flex-direction: column; overflow: hidden">
+  <div class="tp-screen" style="flex: 1; overflow-y: auto; padding: 48px 20px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 13px; color: #5B6670; font-weight: 500">Good morning, Sarah</span>
+        <span style="font-size: 24px; font-weight: 800; letter-spacing: -0.02em">Ready for today</span>
+        <a href="Premium.dc.html" style="align-self: flex-start; margin-top: 4px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 10px; background: #EEEAE2; color: #1C2B33">Free plan · See Premium</a>
+      </div>
+      <button aria-label="Notifications" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #E3DFD6; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C2B33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+      </button>
+    </div>
+
+    <div style="background: #1C2B33; color: #FFFFFF; border-radius: 20px; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 12px; color: #B9C6CC; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase">Trip mode on</span>
+        <span style="font-size: 17px; font-weight: 700">Weekend in Austin</span>
+        <span style="font-size: 13px; color: #D5DEE2">Day 2 of 3 · 8 feeds to go</span>
+      </div>
+      <a href="Planner.dc.html" style="background: #FBE3D3; color: #1C2B33; font-size: 13px; font-weight: 700; padding: 10px 14px; border-radius: 12px">View plan</a>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 14px; border: 1px solid #ECE8E0">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <span style="font-size: 16px; font-weight: 700">Cap in your bag</span>
+        <span style="font-size: 13px; color: #0E6E66; font-weight: 700">{{leftLabel}}</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{slots}}" as="s" hint-placeholder-count="3">
+          <button onClick="{{s.toggle}}" aria-label="{{s.aria}}" style="{{s.style}}">
+            <span style="font-size: 12px; font-weight: 600; color: #5B6670">Slot {{s.n}}</span>
+            <span style="font-size: 15px; font-weight: 700; color: #1C2B33">{{s.label}}</span>
+            <span style="font-size: 12px; color: #5B6670">{{s.sub}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <span style="font-size: 12px; color: #5B6670">Tap a slot after you pour it, or when you refill it.</span>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px; border: 1px solid #ECE8E0">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-size: 16px; font-weight: 700">Mixed bottle timer</span>
+        <span style="font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 10px; background: {{badgeBg}}; color: {{badgeFg}}">{{badge}}</span>
+      </div>
+      <div style="display: flex; align-items: baseline; gap: 8px">
+        <span style="font-size: 44px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums">{{clock}}</span>
+        <span style="font-size: 13px; color: #5B6670">{{clockSub}}</span>
+      </div>
+      <div style="height: 8px; background: #EEEAE2; border-radius: 4px; overflow: hidden">
+        <div style="height: 8px; background: #0E6E66; border-radius: 4px; transition: width 1s linear; width: {{barW}}"></div>
+      </div>
+      <div style="display: flex; gap: 10px">
+        <button onClick="{{mix}}" style="flex: 1; height: 48px; border-radius: 14px; border: none; background: #0E6E66; color: #FFFFFF; font-size: 14px; font-weight: 700">{{mixLabel}}</button>
+        <a href="PaceFeed.dc.html" style="flex: 1; height: 48px; box-sizing: border-box; border-radius: 14px; border: 1px solid #CFC9BD; background: #FFFFFF; color: #1C2B33; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">Start paced feed</a>
+      </div>
+      <span style="font-size: 12px; color: #5B6670; line-height: 1.5">Use within 2 hrs of mixing, 1 hr once feeding starts (CDC).</span>
+    </div>
+
+    <a href="Log.dc.html" style="background: #FFFFFF; border-radius: 20px; padding: 16px 18px; border: 1px solid #ECE8E0; display: flex; justify-content: space-between; align-items: center; color: #1C2B33">
+      <span style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 12px; color: #5B6670; font-weight: 600">Last feed</span>
+        <span style="font-size: 15px; font-weight: 700">10:40 AM · 4 fl oz · by Sarah</span>
+      </span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6670" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+    </a>
+  </div>
+
+  <nav style="height: 84px; background: #FFFFFF; border-top: 1px solid #ECE8E0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 18px; box-sizing: border-box">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 700; color: #0E6E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="Planner.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Plan</a>
+    <a href="Log.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Log</a>
+    <a href="Care.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"></path><path d="M9 12h6M12 9v6"></path></svg>Care</a>
+    <a href="Cap.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg>My cap</a>
+  </nav>
+</div></template><template id="tpl-free-Planner"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F3EE; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C2B33; display: flex; flex-direction: column; overflow: hidden">
+  <div class="tp-screen" style="flex: 1; overflow-y: auto; padding: 48px 20px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 13px; color: #5B6670; font-weight: 500">Trip planner</span>
+      <span style="font-size: 24px; font-weight: 800; letter-spacing: -0.02em">Weekend in Austin</span>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 6px 18px; border: 1px solid #ECE8E0; display: flex; flex-direction: column">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+        <div style="display: flex; justify-content: space-between; align-items: center; height: 48px; border-bottom: 1px solid #F0ECE4">
+          <span style="font-size: 14px; font-weight: 600">{{r.label}}</span>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <button onClick="{{r.dec}}" aria-label="{{r.decAria}}" style="width: 36px; height: 36px; border-radius: 18px; border: 1px solid #CFC9BD; background: #FFFFFF; font-size: 18px; font-weight: 700; color: #1C2B33">−</button>
+            <span style="min-width: 44px; text-align: center; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums">{{r.value}}</span>
+            <button onClick="{{r.inc}}" aria-label="{{r.incAria}}" style="width: 36px; height: 36px; border-radius: 18px; border: 1px solid #CFC9BD; background: #FFFFFF; font-size: 18px; font-weight: 700; color: #1C2B33">+</button>
+          </div>
+        </div>
+      </sc-for>
+      <div style="display: flex; justify-content: space-between; align-items: center; height: 48px">
+        <span style="font-size: 14px; font-weight: 600">Formula</span>
+        <span style="font-size: 13px; color: #5B6670">[YOUR BRAND] · ratio from label</span>
+      </div>
+    </div>
+
+    <div style="background: #1C2B33; color: #FFFFFF; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+      <span style="font-size: 12px; color: #B9C6CC; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase">You'll need</span>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 26px; font-weight: 800">{{feeds}}</span><span style="font-size: 12px; color: #D5DEE2">feeds</span></div>
+        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 26px; font-weight: 800">{{loads}}</span><span style="font-size: 12px; color: #D5DEE2">full caps</span></div>
+        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 26px; font-weight: 800">{{water}}</span><span style="font-size: 12px; color: #D5DEE2">fl oz water</span></div>
+      </div>
+      <span style="font-size: 12px; color: #D5DEE2; line-height: 1.5">1 slot = 1 feed. Always follow the scoop-to-water ratio on your formula label.</span>
+    </div>
+
+    <a href="Premium.dc.html" data-upsell="More trips &amp; nursing-room map" style="background: #FFFFFF; border: 1px dashed #CFC9BD; border-radius: 20px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; color: #1C2B33">
+      <span style="width: 36px; height: 36px; border-radius: 12px; background: #F0ECE4; color: #5B6670; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">More trips &amp; nursing-room map</span><span style="font-size: 12px; color: #5B6670; line-height: 1.45">Free includes 1 trip. Save unlimited trips, auto-adjust feeds across time zones and find nursing rooms nearby.</span></span>
+      <span style="font-size: 12px; font-weight: 800; color: #0E6E66">Premium</span>
+    </a>
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 16px 18px; border: 1px solid #ECE8E0; display: flex; flex-direction: column; gap: 4px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 4px">
+        <span style="font-size: 16px; font-weight: 700">Packing list</span>
+        <span style="font-size: 13px; color: #0E6E66; font-weight: 700">{{doneLabel}}</span>
+      </div>
+      <sc-for list="{{items}}" as="it" hint-placeholder-count="5">
+        <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; cursor: pointer">
+          <input type="checkbox" checked="{{it.done}}" onChange="{{it.toggle}}" style="width: 20px; height: 20px; accent-color: #0E6E66; margin: 0">
+          <span style="{{it.textStyle}}">{{it.text}}</span>
+        </label>
+      </sc-for>
+      <span style="font-size: 12px; color: #5B6670; line-height: 1.5; padding-top: 4px">Flying? Formula and water over 3.4 oz are allowed in carry-on. Tell the TSA officer at screening.</span>
+    </div>
+  </div>
+
+  <nav style="height: 84px; background: #FFFFFF; border-top: 1px solid #ECE8E0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 18px; box-sizing: border-box">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="Planner.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 700; color: #0E6E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Plan</a>
+    <a href="Log.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Log</a>
+    <a href="Care.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"></path><path d="M9 12h6M12 9v6"></path></svg>Care</a>
+    <a href="Cap.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg>My cap</a>
+  </nav>
+</div></template><template id="tpl-free-Log"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F3EE; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C2B33; display: flex; flex-direction: column; overflow: hidden">
+  <div class="tp-screen" style="flex: 1; overflow-y: auto; padding: 48px 20px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 13px; color: #5B6670; font-weight: 500">Saturday, Dec 5</span>
+        <span style="font-size: 24px; font-weight: 800; letter-spacing: -0.02em">Feed log</span>
+      </div>
+      <button onClick="{{add}}" style="height: 44px; padding: 0 16px; border-radius: 14px; border: none; background: #0E6E66; color: #FFFFFF; font-size: 14px; font-weight: 700">+ Log feed</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+      <div style="background: #FFFFFF; border: 1px solid #ECE8E0; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 22px; font-weight: 800">{{count}}</span><span style="font-size: 12px; color: #5B6670">feeds today</span></div>
+      <div style="background: #FFFFFF; border: 1px solid #ECE8E0; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 22px; font-weight: 800">{{total}}</span><span style="font-size: 12px; color: #5B6670">fl oz total</span></div>
+      <div style="background: #FBE3D3; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 22px; font-weight: 800">1:50 PM</span><span style="font-size: 12px; color: #5B4636">next feed</span></div>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 8px 18px; border: 1px solid #ECE8E0; display: flex; flex-direction: column">
+      <sc-for list="{{feeds}}" as="f" hint-placeholder-count="4">
+        <div style="display: flex; align-items: center; gap: 12px; min-height: 60px; border-bottom: 1px solid #F0ECE4">
+          <span style="width: 64px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums">{{f.time}}</span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; font-weight: 700">{{f.oz}} fl oz</span>
+            <span style="font-size: 12px; color: #5B6670">{{f.note}}</span>
+          </span>
+          <span style="font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 10px; background: #EEEAE2; color: #1C2B33">{{f.who}}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <a href="Premium.dc.html" data-upsell="Trends, full history &amp; PDF report" style="background: #FFFFFF; border: 1px dashed #CFC9BD; border-radius: 20px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; color: #1C2B33">
+      <span style="width: 36px; height: 36px; border-radius: 12px; background: #F0ECE4; color: #5B6670; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">Trends, full history &amp; PDF report</span><span style="font-size: 12px; color: #5B6670; line-height: 1.45">Free keeps the last 7 days. Premium shows weekly trends and exports a report for your pediatrician.</span></span>
+      <span style="font-size: 12px; font-weight: 800; color: #0E6E66">Premium</span>
+    </a>
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 16px 18px; border: 1px solid #ECE8E0; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <span style="font-size: 16px; font-weight: 700">Shared with</span>
+        <span style="font-size: 12px; color: #5B6670">Live sync</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px">
+        <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; background: #DDF0EC; color: #0A524C; font-weight: 800; display: flex; align-items: center; justify-content: center">A</span>
+        <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 700">Alex</span><span style="font-size: 12px; color: #5B6670">Partner · can log feeds</span></span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px">
+        <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; background: #FBE3D3; color: #7A3A12; font-weight: 800; display: flex; align-items: center; justify-content: center">G</span>
+        <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 700">Grandma Linda</span><span style="font-size: 12px; color: #5B6670">Babysitting Sat · view + log</span></span>
+      </div>
+      <button style="height: 48px; border-radius: 14px; border: 1px solid #CFC9BD; background: #FFFFFF; color: #1C2B33; font-size: 14px; font-weight: 700">Send handoff card</button>
+      <span style="font-size: 12px; color: #5B6670; line-height: 1.5">Handoff card: schedule, formula ratio and a 20-second how-to for the cap.</span>
+    </div>
+  </div>
+
+  <nav style="height: 84px; background: #FFFFFF; border-top: 1px solid #ECE8E0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 18px; box-sizing: border-box">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="Planner.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Plan</a>
+    <a href="Log.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 700; color: #0E6E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Log</a>
+    <a href="Care.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"></path><path d="M9 12h6M12 9v6"></path></svg>Care</a>
+    <a href="Cap.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg>My cap</a>
+  </nav>
+</div></template><template id="tpl-free-PaceFeed"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F3EE; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C2B33; display: flex; flex-direction: column; overflow: hidden">
+  <div class="tp-screen" style="flex: 1; overflow-y: auto; padding: 44px 20px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <a href="Main.dc.html" aria-label="Back to Home" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3DFD6; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C2B33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+      </a>
+      <div style="display: flex; flex-direction: column">
+        <span style="font-size: 13px; color: #5B6670; font-weight: 500">Fill {{fillOz}} oz · {{bottle}} oz bottle</span>
+        <span style="font-size: 22px; font-weight: 800; letter-spacing: -0.02em">Paced feeding</span>
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #ECE8E0; border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 12px; font-weight: 700; color: #5B6670; letter-spacing: .04em; text-transform: uppercase">Baby's age</span>
+      <div class="tp-chips" style="display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px">
+        <sc-for list="{{ages}}" as="a" hint-placeholder-count="7">
+          <button onClick="{{a.pick}}" aria-pressed="{{a.on}}" style="{{a.style}}">{{a.label}}</button>
+        </sc-for>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+        <span style="font-size: 12px; font-weight: 700; color: #5B6670; letter-spacing: .04em; text-transform: uppercase">Weight</span>
+        <div style="display: flex; align-items: center; gap: 8px">
+          <button onClick="{{wDec}}" aria-label="Decrease weight" style="width: 36px; height: 36px; border-radius: 18px; border: 1px solid #CFC9BD; background: #FFFFFF; font-size: 18px; font-weight: 700; color: #1C2B33">−</button>
+          <span style="min-width: 52px; text-align: center; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums">{{lb}} lb</span>
+          <button onClick="{{wInc}}" aria-label="Increase weight" style="width: 36px; height: 36px; border-radius: 18px; border: 1px solid #CFC9BD; background: #FFFFFF; font-size: 18px; font-weight: 700; color: #1C2B33">+</button>
+        </div>
+      </div>
+      <span style="font-size: 12px; font-weight: 700; color: #5B6670; letter-spacing: .04em; text-transform: uppercase">Bottle size</span>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{bottles}}" as="b" hint-placeholder-count="5">
+          <button onClick="{{b.pick}}" aria-pressed="{{b.on}}" style="{{b.style}}">{{b.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <sc-if value="{{isInfant}}" hint-placeholder-val="{{ true }}">
+      <div style="background: #1C2B33; color: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 12px; color: #B9C6CC; font-weight: 600; letter-spacing: .04em; text-transform: uppercase">Typical for {{ageLabel}}</span>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 18px; font-weight: 800">{{perTxt}}</span><span style="font-size: 11px; color: #D5DEE2">per feed</span></div>
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 18px; font-weight: 800">{{freqTxt}}</span><span style="font-size: 11px; color: #D5DEE2">{{freqSub}}</span></div>
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 18px; font-weight: 800">~{{daily}} oz</span><span style="font-size: 11px; color: #D5DEE2">per day at {{lb}} lb</span></div>
+        </div>
+        <span style="font-size: 12px; color: #D5DEE2; line-height: 1.5">{{ageNote}}</span>
+        <sc-if value="{{bottleWarn}}" hint-placeholder-val="{{ false }}">
+          <span style="font-size: 12px; font-weight: 600; background: #FBE3D3; color: #5B2A0D; border-radius: 10px; padding: 8px 10px; line-height: 1.45">{{bottleWarn}}</span>
+        </sc-if>
+      </div>
+    </sc-if>
+    <sc-if value="{{isToddler}}" hint-placeholder-val="{{ false }}">
+      <div style="background: #FBE3D3; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 15px; font-weight: 700">12 months and up</span>
+        <span style="font-size: 13px; line-height: 1.5; color: #3A2416">CDC suggests starting the switch from formula to cow's milk around this age, for example by replacing one formula feed at a time. Ask your pediatrician about amounts. The paced timer below is designed for infants.</span>
+      </div>
+    </sc-if>
+
+    <div style="background: #FFFFFF; border: 1px solid #ECE8E0; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px">
+      <div class="{{breathClass}}" style="width: 176px; height: 176px; border-radius: 88px; background: conic-gradient({{ringColor}} {{ringDeg}}, #EEEAE2 0); display: flex; align-items: center; justify-content: center">
+        <div style="width: 148px; height: 148px; border-radius: 74px; background: {{innerBg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+          <span style="font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: {{phaseFg}}">{{phase}}</span>
+          <span style="font-size: 36px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums">{{elapsed}}</span>
+          <span style="font-size: 12px; color: #5B6670">aim 15–30 min</span>
+        </div>
+      </div>
+      <span style="font-size: 12px; color: #5B6670; text-align: center">{{paceTxt}}</span>
+      <span style="font-size: 14px; font-weight: 600; text-align: center; min-height: 40px; line-height: 1.45; max-width: 310px">{{prompt}}</span>
+      <div style="display: flex; gap: 10px; width: 100%">
+        <button onClick="{{toggle}}" style="flex: 1; height: 48px; border-radius: 14px; border: none; background: #0E6E66; color: #FFFFFF; font-size: 14px; font-weight: 700">{{toggleLabel}}</button>
+        <button onClick="{{finish}}" style="flex: 1; height: 48px; border-radius: 14px; border: 1px solid #CFC9BD; background: #FFFFFF; color: #1C2B33; font-size: 14px; font-weight: 700">Finish feed</button>
+      </div>
+    </div>
+
+    <a href="Premium.dc.html" data-upsell="Feed history &amp; pace alerts" style="background: #FFFFFF; border: 1px dashed #CFC9BD; border-radius: 20px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; color: #1C2B33">
+      <span style="width: 36px; height: 36px; border-radius: 12px; background: #F0ECE4; color: #5B6670; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">Feed history &amp; pace alerts</span><span style="font-size: 12px; color: #5B6670; line-height: 1.45">See past paced feeds, get alerts when feeds run too fast, and hear audio pause prompts.</span></span>
+      <span style="font-size: 12px; font-weight: 800; color: #0E6E66">Premium</span>
+    </a>
+    <div style="background: #FFFFFF; border: 1px solid #ECE8E0; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 15px; font-weight: 700">Fullness cues — tap if you see one</span>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{cues}}" as="c" hint-placeholder-count="4">
+          <button onClick="{{c.toggle}}" aria-pressed="{{c.on}}" style="{{c.style}}">{{c.label}}</button>
+        </sc-for>
+      </div>
+      <sc-if value="{{anyCue}}" hint-placeholder-val="{{ false }}">
+        <span style="font-size: 13px; font-weight: 600; background: #FBE3D3; color: #5B2A0D; border-radius: 12px; padding: 10px 12px; line-height: 1.45">Time to end the feed, even if milk is left in the bottle.</span>
+      </sc-if>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 4px; padding: 0 4px">
+      <span style="font-size: 11px; color: #5B6670; line-height: 1.5">Amounts are averages. Every baby differs. Feed on hunger cues and ask your pediatrician what's right for your baby. Talk to them if baby often takes more than 7–8 oz a feed or 36 oz a day.</span>
+      <span style="font-size: 11px; color: #5B6670; line-height: 1.5">Sources: CDC; American Academy of Pediatrics (HealthyChildren.org); Johns Hopkins Medicine; Univ. of Michigan Health; Maryland &amp; Colorado WIC.</span>
+    </div>
+  </div>
+
+  <nav style="height: 84px; background: #FFFFFF; border-top: 1px solid #ECE8E0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 18px; box-sizing: border-box">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 700; color: #0E6E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="Planner.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Plan</a>
+    <a href="Log.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Log</a>
+    <a href="Care.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"></path><path d="M9 12h6M12 9v6"></path></svg>Care</a>
+    <a href="Cap.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg>My cap</a>
+  </nav>
+</div></template><template id="tpl-free-Care"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F3EE; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C2B33; display: flex; flex-direction: column; overflow: hidden">
+  <div class="tp-screen" style="flex: 1; overflow-y: auto; padding: 48px 20px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 13px; color: #5B6670; font-weight: 500">Baby feeling unwell?</span>
+      <span style="font-size: 24px; font-weight: 800; letter-spacing: -0.02em">Care</span>
+    </div>
+
+    <div style="background: #FBE0DA; border-radius: 20px; padding: 14px 16px; display: flex; gap: 12px; align-items: center">
+      <span style="flex: 1; font-size: 13px; line-height: 1.45; color: #5E1A0C"><b>Emergency?</b> Trouble breathing, blue lips, very hard to wake, or fever 100.4°F+ under 3 months.</span>
+      <a href="tel:911" style="height: 44px; padding: 0 16px; border-radius: 12px; background: #9A2A17; color: #FFFFFF; font-size: 14px; font-weight: 800; display: flex; align-items: center; flex-shrink: 0">Call 911</a>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #ECE8E0; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-size: 15px; font-weight: 700">Ask the AI assistant</span>
+        <span style="font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: #EEEAE2; color: #3E4A52">3 free questions / day</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; max-height: 140px; overflow-y: auto" data-autoscroll>
+        <sc-for list="{{msgs}}" as="m" hint-placeholder-count="2">
+          <div class="tp-msg" style="{{m.style}}">{{m.text}}</div>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap">
+        <sc-for list="{{chips}}" as="c" hint-placeholder-count="3">
+          <button onClick="{{c.ask}}" style="min-height: 36px; padding: 6px 12px; border-radius: 18px; border: 1px solid #CFC9BD; background: #FFFFFF; font-size: 12px; font-weight: 600; color: #1C2B33">{{c.label}}</button>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Your question</label>
+        <input id="q" value="{{draft}}" onChange="{{type}}" placeholder="Type a question…" style="flex: 1; height: 44px; border-radius: 12px; border: 1px solid #CFC9BD; padding: 0 12px; font-size: 14px; color: #1C2B33; background: #F5F3EE">
+        <button onClick="{{send}}" aria-label="Send" style="width: 44px; height: 44px; border-radius: 12px; border: none; background: #0E6E66; display: flex; align-items: center; justify-content: center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <a href="Premium.dc.html" data-upsell="Unlimited AI + member doctor price" style="background: #FFFFFF; border: 1px dashed #CFC9BD; border-radius: 20px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; color: #1C2B33">
+      <span style="width: 36px; height: 36px; border-radius: 12px; background: #F0ECE4; color: #5B6670; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">Unlimited AI + member doctor price</span><span style="font-size: 12px; color: #5B6670; line-height: 1.45">Premium answers use your baby’s feed log and gives member pricing on video visits.</span></span>
+      <span style="font-size: 12px; font-weight: 800; color: #0E6E66">Premium</span>
+    </a>
+    <div style="background: #FFFFFF; border: 1px solid #ECE8E0; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 6px">
+        <span style="font-size: 15px; font-weight: 700">Talk to a doctor near you</span>
+        <span style="font-size: 12px; color: #5B6670">Austin, TX</span>
+      </div>
+      <sc-for list="{{docs}}" as="d" hint-placeholder-count="3">
+        <div style="display: flex; align-items: center; gap: 12px; min-height: 60px; border-top: 1px solid #F0ECE4">
+          <span aria-hidden="true" style="{{d.dot}}"></span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; font-weight: 700">{{d.name}}</span>
+            <span style="font-size: 12px; color: #5B6670">{{d.sub}}</span>
+          </span>
+          <button style="height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #0E6E66; background: #FFFFFF; color: #0E6E66; font-size: 13px; font-weight: 700">{{d.cta}}</button>
+        </div>
+      </sc-for>
+      <label style="display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 13px; cursor: pointer; border-top: 1px solid #F0ECE4; padding-top: 4px">
+        <input type="checkbox" checked="{{share}}" onChange="{{toggleShare}}" style="width: 20px; height: 20px; accent-color: #0E6E66; margin: 0">
+        Share today's feed log with the doctor
+      </label>
+    </div>
+  </div>
+
+  <nav style="height: 84px; background: #FFFFFF; border-top: 1px solid #ECE8E0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 18px; box-sizing: border-box">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="Planner.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Plan</a>
+    <a href="Log.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Log</a>
+    <a href="Care.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 700; color: #0E6E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"></path><path d="M9 12h6M12 9v6"></path></svg>Care</a>
+    <a href="Cap.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg>My cap</a>
+  </nav>
+</div></template><template id="tpl-free-Cap"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F3EE; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C2B33; display: flex; flex-direction: column; overflow: hidden">
+  <div class="tp-screen" style="flex: 1; overflow-y: auto; padding: 48px 20px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 13px; color: #5B6670; font-weight: 500">3 caps registered</span>
+      <span style="font-size: 24px; font-weight: 800; letter-spacing: -0.02em">My cap</span>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 16px 18px; border: 1px solid #ECE8E0; display: flex; flex-direction: column; gap: 12px">
+      <span style="font-size: 16px; font-weight: 700">Will it fit my bottle?</span>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{necks}}" as="n" hint-placeholder-count="2">
+          <button onClick="{{n.pick}}" aria-pressed="{{n.on}}" style="{{n.style}}">{{n.label}}</button>
+        </sc-for>
+      </div>
+      <div style="background: {{fitBg}}; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 14px; font-weight: 700; color: #1C2B33">{{fitTitle}}</span>
+        <span style="font-size: 12px; color: #3E4A52">{{fitSub}}</span>
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 16px 18px; border: 1px solid #ECE8E0; display: flex; gap: 14px; align-items: center">
+      <span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 14px; background: #DDF0EC; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0A524C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7s6 6.3 6 11a6 6 0 0 1-12 0c0-4.7 6-11 6-11z"></path></svg>
+      </span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 14px; font-weight: 700">Clean tonight</span>
+        <span style="font-size: 12px; color: #5B6670">Used 2 days · twist off dock, hand-wash, air-dry</span>
+      </span>
+      <a href="Clean.dc.html" style="font-size: 13px; font-weight: 700; padding: 10px 4px">Guide</a>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 16px 18px; border: 1px solid #ECE8E0; display: flex; gap: 14px; align-items: center">
+      <span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 14px; background: #FBE3D3; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7A3A12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"></path><path d="M12 10v4M12 17h.01"></path></svg>
+      </span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 14px; font-weight: 700">Formula recall alerts</span>
+        <span style="font-size: 12px; color: #5B6670">Watching [YOUR BRAND] · FDA recall list</span>
+      </span>
+      <span style="font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 10px; background: #DDF0EC; color: #0A524C">On</span>
+    </div>
+
+    <div style="background: #1C2B33; color: #FFFFFF; border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+      <span style="font-size: 12px; color: #B9C6CC; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase">Shop</span>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+        <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Extra Twist and Pour cap</span><span style="font-size: 12px; color: #D5DEE2">Dock kit · BPA-free</span></span>
+        <button style="height: 44px; padding: 0 16px; border-radius: 12px; border: none; background: #FBE3D3; color: #1C2B33; font-size: 14px; font-weight: 700">$29.99</button>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+        <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Twist and Pour Premium</span><span style="font-size: 12px; color: #D5DEE2">3 months free with your cap</span></span>
+        <a href="Premium.dc.html" style="height: 44px; padding: 0 14px; border-radius: 12px; background: #FBE3D3; color: #1C2B33; font-size: 14px; font-weight: 700; display: flex; align-items: center">$4.99/mo</a>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+        <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Narrow-neck adapter</span><span style="font-size: 12px; color: #D5DEE2">1 included with your cap · extras</span></span>
+        <button style="height: 44px; padding: 0 16px; border-radius: 12px; border: none; background: #FBE3D3; color: #1C2B33; font-size: 14px; font-weight: 700">$7.99</button>
+      </div>
+    </div>
+  </div>
+
+  <nav style="height: 84px; background: #FFFFFF; border-top: 1px solid #ECE8E0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 18px; box-sizing: border-box">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="Planner.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Plan</a>
+    <a href="Log.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Log</a>
+    <a href="Care.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"></path><path d="M9 12h6M12 9v6"></path></svg>Care</a>
+    <a href="Cap.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 700; color: #0E6E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg>My cap</a>
+  </nav>
+</div></template><template id="tpl-free-Clean"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F3EE; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C2B33; display: flex; flex-direction: column; overflow: hidden">
+  <div class="tp-screen" style="flex: 1; overflow-y: auto; padding: 44px 20px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <a href="Cap.dc.html" aria-label="Back to My cap" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3DFD6; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C2B33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+      </a>
+      <div style="display: flex; flex-direction: column">
+        <span style="font-size: 13px; color: #5B6670; font-weight: 500">Clean after every use</span>
+        <span style="font-size: 22px; font-weight: 800; letter-spacing: -0.02em">Cleaning guide</span>
+      </div>
+    </div>
+
+    <div style="background: #FBE3D3; border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 14px; font-weight: 700; color: #3A2416">Dry before you refill</span>
+      <span style="font-size: 13px; line-height: 1.5; color: #3A2416">Powdered formula is not sterile, and any moisture left in a compartment makes powder clump and lets germs grow. Only refill the cap when every part is completely dry.</span>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #ECE8E0; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div role="tablist" aria-label="Cleaning method" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #F0ECE4; border-radius: 14px; padding: 4px">
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+          <button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+        </sc-for>
+      </div>
+      <span style="font-size: 12px; color: #5B6670; line-height: 1.5">{{intro}}</span>
+      <div style="display: flex; flex-direction: column">
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+          <button onClick="{{s.toggle}}" aria-pressed="{{s.done}}" style="display: flex; gap: 12px; align-items: flex-start; text-align: left; background: none; border: none; border-top: 1px solid #F0ECE4; padding: 12px 0; color: #1C2B33">
+            <span aria-hidden="true" style="{{s.dot}}">{{s.mark}}</span>
+            <span style="display: flex; flex-direction: column; gap: 2px">
+              <span style="{{s.titleStyle}}">{{s.title}}</span>
+              <span style="font-size: 12px; color: #5B6670; line-height: 1.45">{{s.text}}</span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="height: 6px; background: #EEEAE2; border-radius: 3px; overflow: hidden">
+        <div style="height: 6px; background: #0E6E66; border-radius: 3px; transition: width .35s ease; width: {{progress}}"></div>
+      </div>
+      <span style="font-size: 12px; font-weight: 700; color: #0E6E66">{{progressLabel}}</span>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #ECE8E0; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 15px; font-weight: 700">How often to sanitize?</span>
+      <span style="font-size: 13px; line-height: 1.5"><b>Every day</b> if baby is under 2 months, was born premature, or has a weakened immune system.</span>
+      <span style="font-size: 13px; line-height: 1.5; color: #3E4A52">Older, healthy babies: sanitizing is extra germ protection, as long as parts are cleaned well after each use.</span>
+      <span style="font-size: 12px; line-height: 1.5; color: #5B6670">A dishwasher with hot water and heated drying (or a sanitize setting) counts as sanitizing.</span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 4px; padding: 0 4px">
+      <span style="font-size: 11px; color: #5B6670; line-height: 1.5">[CONFIRM WITH MANUFACTURING: dishwasher-safe and boil-safe parts.] Always follow the cap's care label.</span>
+      <span style="font-size: 11px; color: #5B6670; line-height: 1.5">Source: CDC, How to Clean, Sanitize, and Store Infant Feeding Items.</span>
+    </div>
+  </div>
+
+  <nav style="height: 84px; background: #FFFFFF; border-top: 1px solid #ECE8E0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 18px; box-sizing: border-box">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="Planner.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Plan</a>
+    <a href="Log.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Log</a>
+    <a href="Care.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"></path><path d="M9 12h6M12 9v6"></path></svg>Care</a>
+    <a href="Cap.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 700; color: #0E6E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg>My cap</a>
+  </nav>
+</div></template><template id="tpl-premium-Main"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F3EE; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C2B33; display: flex; flex-direction: column; overflow: hidden">
+  <div class="tp-screen" style="flex: 1; overflow-y: auto; padding: 48px 20px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 13px; color: #5B6670; font-weight: 500">Good morning, Sarah</span>
+        <span style="font-size: 24px; font-weight: 800; letter-spacing: -0.02em">Ready for today</span>
+        <a href="Premium.dc.html" style="align-self: flex-start; margin-top: 4px"><span style="font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 3px 8px; border-radius: 8px; background: #1C2B33; color: #F6D9A8">Premium member</span></a>
+      </div>
+      <button aria-label="Notifications" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #E3DFD6; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C2B33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+      </button>
+    </div>
+
+    <div style="background: #1C2B33; color: #FFFFFF; border-radius: 20px; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 12px; color: #B9C6CC; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase">Trip mode on</span>
+        <span style="font-size: 17px; font-weight: 700">Weekend in Austin</span>
+        <span style="font-size: 13px; color: #D5DEE2">Day 2 of 3 · 8 feeds to go</span>
+      </div>
+      <a href="Planner.dc.html" style="background: #FBE3D3; color: #1C2B33; font-size: 13px; font-weight: 700; padding: 10px 14px; border-radius: 12px">View plan</a>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 14px; border: 1px solid #ECE8E0">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <span style="font-size: 16px; font-weight: 700">Cap in your bag</span>
+        <span style="font-size: 13px; color: #0E6E66; font-weight: 700">{{leftLabel}}</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{slots}}" as="s" hint-placeholder-count="3">
+          <button onClick="{{s.toggle}}" aria-label="{{s.aria}}" style="{{s.style}}">
+            <span style="font-size: 12px; font-weight: 600; color: #5B6670">Slot {{s.n}}</span>
+            <span style="font-size: 15px; font-weight: 700; color: #1C2B33">{{s.label}}</span>
+            <span style="font-size: 12px; color: #5B6670">{{s.sub}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <span style="font-size: 12px; color: #5B6670">Tap a slot after you pour it, or when you refill it.</span>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px; border: 1px solid #ECE8E0">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-size: 16px; font-weight: 700">Mixed bottle timer</span>
+        <span style="font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 10px; background: {{badgeBg}}; color: {{badgeFg}}">{{badge}}</span>
+      </div>
+      <div style="display: flex; align-items: baseline; gap: 8px">
+        <span style="font-size: 44px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums">{{clock}}</span>
+        <span style="font-size: 13px; color: #5B6670">{{clockSub}}</span>
+      </div>
+      <div style="height: 8px; background: #EEEAE2; border-radius: 4px; overflow: hidden">
+        <div style="height: 8px; background: #0E6E66; border-radius: 4px; transition: width 1s linear; width: {{barW}}"></div>
+      </div>
+      <div style="display: flex; gap: 10px">
+        <button onClick="{{mix}}" style="flex: 1; height: 48px; border-radius: 14px; border: none; background: #0E6E66; color: #FFFFFF; font-size: 14px; font-weight: 700">{{mixLabel}}</button>
+        <a href="PaceFeed.dc.html" style="flex: 1; height: 48px; box-sizing: border-box; border-radius: 14px; border: 1px solid #CFC9BD; background: #FFFFFF; color: #1C2B33; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">Start paced feed</a>
+      </div>
+      <span style="font-size: 12px; color: #5B6670; line-height: 1.5">Use within 2 hrs of mixing, 1 hr once feeding starts (CDC).</span>
+    </div>
+
+    <a href="Log.dc.html" style="background: #FFFFFF; border-radius: 20px; padding: 16px 18px; border: 1px solid #ECE8E0; display: flex; justify-content: space-between; align-items: center; color: #1C2B33">
+      <span style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 12px; color: #5B6670; font-weight: 600">Last feed</span>
+        <span style="font-size: 15px; font-weight: 700">10:40 AM · 4 fl oz · by Sarah</span>
+      </span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6670" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+    </a>
+  </div>
+
+  <nav style="height: 84px; background: #FFFFFF; border-top: 1px solid #ECE8E0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 18px; box-sizing: border-box">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 700; color: #0E6E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="Planner.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Plan</a>
+    <a href="Log.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Log</a>
+    <a href="Care.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"></path><path d="M9 12h6M12 9v6"></path></svg>Care</a>
+    <a href="Cap.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg>My cap</a>
+  </nav>
+</div></template><template id="tpl-premium-Planner"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F3EE; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C2B33; display: flex; flex-direction: column; overflow: hidden">
+  <div class="tp-screen" style="flex: 1; overflow-y: auto; padding: 48px 20px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 13px; color: #5B6670; font-weight: 500">Trip planner</span>
+      <span style="font-size: 24px; font-weight: 800; letter-spacing: -0.02em">Weekend in Austin</span>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 6px 18px; border: 1px solid #ECE8E0; display: flex; flex-direction: column">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+        <div style="display: flex; justify-content: space-between; align-items: center; height: 48px; border-bottom: 1px solid #F0ECE4">
+          <span style="font-size: 14px; font-weight: 600">{{r.label}}</span>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <button onClick="{{r.dec}}" aria-label="{{r.decAria}}" style="width: 36px; height: 36px; border-radius: 18px; border: 1px solid #CFC9BD; background: #FFFFFF; font-size: 18px; font-weight: 700; color: #1C2B33">−</button>
+            <span style="min-width: 44px; text-align: center; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums">{{r.value}}</span>
+            <button onClick="{{r.inc}}" aria-label="{{r.incAria}}" style="width: 36px; height: 36px; border-radius: 18px; border: 1px solid #CFC9BD; background: #FFFFFF; font-size: 18px; font-weight: 700; color: #1C2B33">+</button>
+          </div>
+        </div>
+      </sc-for>
+      <div style="display: flex; justify-content: space-between; align-items: center; height: 48px">
+        <span style="font-size: 14px; font-weight: 600">Formula</span>
+        <span style="font-size: 13px; color: #5B6670">[YOUR BRAND] · ratio from label</span>
+      </div>
+    </div>
+
+    <div style="background: #1C2B33; color: #FFFFFF; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+      <span style="font-size: 12px; color: #B9C6CC; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase">You'll need</span>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 26px; font-weight: 800">{{feeds}}</span><span style="font-size: 12px; color: #D5DEE2">feeds</span></div>
+        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 26px; font-weight: 800">{{loads}}</span><span style="font-size: 12px; color: #D5DEE2">full caps</span></div>
+        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 26px; font-weight: 800">{{water}}</span><span style="font-size: 12px; color: #D5DEE2">fl oz water</span></div>
+      </div>
+      <span style="font-size: 12px; color: #D5DEE2; line-height: 1.5">1 slot = 1 feed. Always follow the scoop-to-water ratio on your formula label.</span>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #ECE8E0; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 15px; font-weight: 700">Saved trips</span><span style="font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 3px 8px; border-radius: 8px; background: #1C2B33; color: #F6D9A8">Premium</span></div>
+      <span style="font-size: 13px; line-height: 1.5"><b>Weekend in Austin</b> · now<br><b>Thanksgiving at Grandma's</b> · Nov 26–29<br><b>Flight to Seattle</b> · 2 h time-zone shift, feeds auto-adjusted</span>
+      <span style="font-size: 13px; font-weight: 700; padding-top: 4px">Nursing rooms near you</span>
+      <span style="font-size: 12px; color: #5B6670; line-height: 1.5">Austin airport (AUS): 3 rooms past security · Mall nursing room 0.4 mi · Safe water refills marked on map</span>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 16px 18px; border: 1px solid #ECE8E0; display: flex; flex-direction: column; gap: 4px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 4px">
+        <span style="font-size: 16px; font-weight: 700">Packing list</span>
+        <span style="font-size: 13px; color: #0E6E66; font-weight: 700">{{doneLabel}}</span>
+      </div>
+      <sc-for list="{{items}}" as="it" hint-placeholder-count="5">
+        <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; cursor: pointer">
+          <input type="checkbox" checked="{{it.done}}" onChange="{{it.toggle}}" style="width: 20px; height: 20px; accent-color: #0E6E66; margin: 0">
+          <span style="{{it.textStyle}}">{{it.text}}</span>
+        </label>
+      </sc-for>
+      <span style="font-size: 12px; color: #5B6670; line-height: 1.5; padding-top: 4px">Flying? Formula and water over 3.4 oz are allowed in carry-on. Tell the TSA officer at screening.</span>
+    </div>
+  </div>
+
+  <nav style="height: 84px; background: #FFFFFF; border-top: 1px solid #ECE8E0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 18px; box-sizing: border-box">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="Planner.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 700; color: #0E6E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Plan</a>
+    <a href="Log.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Log</a>
+    <a href="Care.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"></path><path d="M9 12h6M12 9v6"></path></svg>Care</a>
+    <a href="Cap.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg>My cap</a>
+  </nav>
+</div></template><template id="tpl-premium-Log"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F3EE; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C2B33; display: flex; flex-direction: column; overflow: hidden">
+  <div class="tp-screen" style="flex: 1; overflow-y: auto; padding: 48px 20px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 13px; color: #5B6670; font-weight: 500">Saturday, Dec 5</span>
+        <span style="font-size: 24px; font-weight: 800; letter-spacing: -0.02em">Feed log</span>
+      </div>
+      <button onClick="{{add}}" style="height: 44px; padding: 0 16px; border-radius: 14px; border: none; background: #0E6E66; color: #FFFFFF; font-size: 14px; font-weight: 700">+ Log feed</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+      <div style="background: #FFFFFF; border: 1px solid #ECE8E0; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 22px; font-weight: 800">{{count}}</span><span style="font-size: 12px; color: #5B6670">feeds today</span></div>
+      <div style="background: #FFFFFF; border: 1px solid #ECE8E0; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 22px; font-weight: 800">{{total}}</span><span style="font-size: 12px; color: #5B6670">fl oz total</span></div>
+      <div style="background: #FBE3D3; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 22px; font-weight: 800">1:50 PM</span><span style="font-size: 12px; color: #5B4636">next feed</span></div>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 8px 18px; border: 1px solid #ECE8E0; display: flex; flex-direction: column">
+      <sc-for list="{{feeds}}" as="f" hint-placeholder-count="4">
+        <div style="display: flex; align-items: center; gap: 12px; min-height: 60px; border-bottom: 1px solid #F0ECE4">
+          <span style="width: 64px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums">{{f.time}}</span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; font-weight: 700">{{f.oz}} fl oz</span>
+            <span style="font-size: 12px; color: #5B6670">{{f.note}}</span>
+          </span>
+          <span style="font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 10px; background: #EEEAE2; color: #1C2B33">{{f.who}}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #ECE8E0; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 15px; font-weight: 700">This week</span><span style="font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 3px 8px; border-radius: 8px; background: #1C2B33; color: #F6D9A8">Premium</span></div>
+      <span style="font-size: 12px; color: #5B6670">Daily fl oz · avg 24 oz/day · feeds avg 17 min</span>
+      <div style="display: flex; gap: 8px; align-items: flex-end; height: 86px"><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 100%; height: 52px; background: #0E6E66; border-radius: 6px 6px 2px 2px"></div><span style="font-size: 11px; color: #5B6670">M</span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 100%; height: 60px; background: #0E6E66; border-radius: 6px 6px 2px 2px"></div><span style="font-size: 11px; color: #5B6670">T</span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 100%; height: 48px; background: #0E6E66; border-radius: 6px 6px 2px 2px"></div><span style="font-size: 11px; color: #5B6670">W</span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 100%; height: 64px; background: #0E6E66; border-radius: 6px 6px 2px 2px"></div><span style="font-size: 11px; color: #5B6670">T</span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 100%; height: 56px; background: #0E6E66; border-radius: 6px 6px 2px 2px"></div><span style="font-size: 11px; color: #5B6670">F</span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 100%; height: 44px; background: #0E6E66; border-radius: 6px 6px 2px 2px"></div><span style="font-size: 11px; color: #5B6670">S</span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 100%; height: 58px; background: #0E6E66; border-radius: 6px 6px 2px 2px"></div><span style="font-size: 11px; color: #5B6670">S</span></div></div>
+      <button style="height: 44px; border-radius: 12px; border: 1px solid #0E6E66; background: #FFFFFF; color: #0E6E66; font-size: 14px; font-weight: 700">Export PDF for pediatrician</button>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 16px 18px; border: 1px solid #ECE8E0; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <span style="font-size: 16px; font-weight: 700">Shared with</span>
+        <span style="font-size: 12px; color: #5B6670">Live sync</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px">
+        <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; background: #DDF0EC; color: #0A524C; font-weight: 800; display: flex; align-items: center; justify-content: center">A</span>
+        <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 700">Alex</span><span style="font-size: 12px; color: #5B6670">Partner · can log feeds</span></span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px">
+        <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; background: #FBE3D3; color: #7A3A12; font-weight: 800; display: flex; align-items: center; justify-content: center">G</span>
+        <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 700">Grandma Linda</span><span style="font-size: 12px; color: #5B6670">Babysitting Sat · view + log</span></span>
+      </div>
+      <button style="height: 48px; border-radius: 14px; border: 1px solid #CFC9BD; background: #FFFFFF; color: #1C2B33; font-size: 14px; font-weight: 700">Send handoff card</button>
+      <span style="font-size: 12px; color: #5B6670; line-height: 1.5">Handoff card: schedule, formula ratio and a 20-second how-to for the cap.</span>
+    </div>
+  </div>
+
+  <nav style="height: 84px; background: #FFFFFF; border-top: 1px solid #ECE8E0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 18px; box-sizing: border-box">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="Planner.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Plan</a>
+    <a href="Log.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 700; color: #0E6E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Log</a>
+    <a href="Care.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"></path><path d="M9 12h6M12 9v6"></path></svg>Care</a>
+    <a href="Cap.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg>My cap</a>
+  </nav>
+</div></template><template id="tpl-premium-PaceFeed"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F3EE; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C2B33; display: flex; flex-direction: column; overflow: hidden">
+  <div class="tp-screen" style="flex: 1; overflow-y: auto; padding: 44px 20px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <a href="Main.dc.html" aria-label="Back to Home" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3DFD6; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C2B33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+      </a>
+      <div style="display: flex; flex-direction: column">
+        <span style="font-size: 13px; color: #5B6670; font-weight: 500">Fill {{fillOz}} oz · {{bottle}} oz bottle</span>
+        <span style="font-size: 22px; font-weight: 800; letter-spacing: -0.02em">Paced feeding</span>
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #ECE8E0; border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 12px; font-weight: 700; color: #5B6670; letter-spacing: .04em; text-transform: uppercase">Baby's age</span>
+      <div class="tp-chips" style="display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px">
+        <sc-for list="{{ages}}" as="a" hint-placeholder-count="7">
+          <button onClick="{{a.pick}}" aria-pressed="{{a.on}}" style="{{a.style}}">{{a.label}}</button>
+        </sc-for>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+        <span style="font-size: 12px; font-weight: 700; color: #5B6670; letter-spacing: .04em; text-transform: uppercase">Weight</span>
+        <div style="display: flex; align-items: center; gap: 8px">
+          <button onClick="{{wDec}}" aria-label="Decrease weight" style="width: 36px; height: 36px; border-radius: 18px; border: 1px solid #CFC9BD; background: #FFFFFF; font-size: 18px; font-weight: 700; color: #1C2B33">−</button>
+          <span style="min-width: 52px; text-align: center; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums">{{lb}} lb</span>
+          <button onClick="{{wInc}}" aria-label="Increase weight" style="width: 36px; height: 36px; border-radius: 18px; border: 1px solid #CFC9BD; background: #FFFFFF; font-size: 18px; font-weight: 700; color: #1C2B33">+</button>
+        </div>
+      </div>
+      <span style="font-size: 12px; font-weight: 700; color: #5B6670; letter-spacing: .04em; text-transform: uppercase">Bottle size</span>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{bottles}}" as="b" hint-placeholder-count="5">
+          <button onClick="{{b.pick}}" aria-pressed="{{b.on}}" style="{{b.style}}">{{b.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <sc-if value="{{isInfant}}" hint-placeholder-val="{{ true }}">
+      <div style="background: #1C2B33; color: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 12px; color: #B9C6CC; font-weight: 600; letter-spacing: .04em; text-transform: uppercase">Typical for {{ageLabel}}</span>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 18px; font-weight: 800">{{perTxt}}</span><span style="font-size: 11px; color: #D5DEE2">per feed</span></div>
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 18px; font-weight: 800">{{freqTxt}}</span><span style="font-size: 11px; color: #D5DEE2">{{freqSub}}</span></div>
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 18px; font-weight: 800">~{{daily}} oz</span><span style="font-size: 11px; color: #D5DEE2">per day at {{lb}} lb</span></div>
+        </div>
+        <span style="font-size: 12px; color: #D5DEE2; line-height: 1.5">{{ageNote}}</span>
+        <sc-if value="{{bottleWarn}}" hint-placeholder-val="{{ false }}">
+          <span style="font-size: 12px; font-weight: 600; background: #FBE3D3; color: #5B2A0D; border-radius: 10px; padding: 8px 10px; line-height: 1.45">{{bottleWarn}}</span>
+        </sc-if>
+      </div>
+    </sc-if>
+    <sc-if value="{{isToddler}}" hint-placeholder-val="{{ false }}">
+      <div style="background: #FBE3D3; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 15px; font-weight: 700">12 months and up</span>
+        <span style="font-size: 13px; line-height: 1.5; color: #3A2416">CDC suggests starting the switch from formula to cow's milk around this age, for example by replacing one formula feed at a time. Ask your pediatrician about amounts. The paced timer below is designed for infants.</span>
+      </div>
+    </sc-if>
+
+    <div style="background: #FFFFFF; border: 1px solid #ECE8E0; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px">
+      <div class="{{breathClass}}" style="width: 176px; height: 176px; border-radius: 88px; background: conic-gradient({{ringColor}} {{ringDeg}}, #EEEAE2 0); display: flex; align-items: center; justify-content: center">
+        <div style="width: 148px; height: 148px; border-radius: 74px; background: {{innerBg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+          <span style="font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: {{phaseFg}}">{{phase}}</span>
+          <span style="font-size: 36px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums">{{elapsed}}</span>
+          <span style="font-size: 12px; color: #5B6670">aim 15–30 min</span>
+        </div>
+      </div>
+      <span style="font-size: 12px; color: #5B6670; text-align: center">{{paceTxt}}</span>
+      <span style="font-size: 14px; font-weight: 600; text-align: center; min-height: 40px; line-height: 1.45; max-width: 310px">{{prompt}}</span>
+      <div style="display: flex; gap: 10px; width: 100%">
+        <button onClick="{{toggle}}" style="flex: 1; height: 48px; border-radius: 14px; border: none; background: #0E6E66; color: #FFFFFF; font-size: 14px; font-weight: 700">{{toggleLabel}}</button>
+        <button onClick="{{finish}}" style="flex: 1; height: 48px; border-radius: 14px; border: 1px solid #CFC9BD; background: #FFFFFF; color: #1C2B33; font-size: 14px; font-weight: 700">Finish feed</button>
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #ECE8E0; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 15px; font-weight: 700">Recent paced feeds</span><span style="font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 3px 8px; border-radius: 8px; background: #1C2B33; color: #F6D9A8">Premium</span></div>
+      <span style="font-size: 13px; line-height: 1.6">Today 10:40 · 4 oz · 18 min<br>Today 7:15 · 4 oz · <b style="color: #9A2A17">8 min</b><br>Yesterday 11:20 PM · 3 oz · <b style="color: #9A2A17">9 min</b></span>
+      <span style="font-size: 12px; font-weight: 600; background: #FBE3D3; color: #5B2A0D; border-radius: 10px; padding: 8px 10px; line-height: 1.45">Pace alert: 2 of the last 3 feeds took under 10 minutes. Try a slower-flow nipple.</span>
+      <span style="font-size: 12px; color: #5B6670">Audio pause prompts: On</span>
+    </div>
+    <div style="background: #FFFFFF; border: 1px solid #ECE8E0; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 15px; font-weight: 700">Fullness cues — tap if you see one</span>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{cues}}" as="c" hint-placeholder-count="4">
+          <button onClick="{{c.toggle}}" aria-pressed="{{c.on}}" style="{{c.style}}">{{c.label}}</button>
+        </sc-for>
+      </div>
+      <sc-if value="{{anyCue}}" hint-placeholder-val="{{ false }}">
+        <span style="font-size: 13px; font-weight: 600; background: #FBE3D3; color: #5B2A0D; border-radius: 12px; padding: 10px 12px; line-height: 1.45">Time to end the feed, even if milk is left in the bottle.</span>
+      </sc-if>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 4px; padding: 0 4px">
+      <span style="font-size: 11px; color: #5B6670; line-height: 1.5">Amounts are averages. Every baby differs. Feed on hunger cues and ask your pediatrician what's right for your baby. Talk to them if baby often takes more than 7–8 oz a feed or 36 oz a day.</span>
+      <span style="font-size: 11px; color: #5B6670; line-height: 1.5">Sources: CDC; American Academy of Pediatrics (HealthyChildren.org); Johns Hopkins Medicine; Univ. of Michigan Health; Maryland &amp; Colorado WIC.</span>
+    </div>
+  </div>
+
+  <nav style="height: 84px; background: #FFFFFF; border-top: 1px solid #ECE8E0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 18px; box-sizing: border-box">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 700; color: #0E6E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="Planner.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Plan</a>
+    <a href="Log.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Log</a>
+    <a href="Care.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"></path><path d="M9 12h6M12 9v6"></path></svg>Care</a>
+    <a href="Cap.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg>My cap</a>
+  </nav>
+</div></template><template id="tpl-premium-Care"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F3EE; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C2B33; display: flex; flex-direction: column; overflow: hidden">
+  <div class="tp-screen" style="flex: 1; overflow-y: auto; padding: 48px 20px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 13px; color: #5B6670; font-weight: 500">Baby feeling unwell?</span>
+      <span style="font-size: 24px; font-weight: 800; letter-spacing: -0.02em">Care</span>
+    </div>
+
+    <div style="background: #FBE0DA; border-radius: 20px; padding: 14px 16px; display: flex; gap: 12px; align-items: center">
+      <span style="flex: 1; font-size: 13px; line-height: 1.45; color: #5E1A0C"><b>Emergency?</b> Trouble breathing, blue lips, very hard to wake, or fever 100.4°F+ under 3 months.</span>
+      <a href="tel:911" style="height: 44px; padding: 0 16px; border-radius: 12px; background: #9A2A17; color: #FFFFFF; font-size: 14px; font-weight: 800; display: flex; align-items: center; flex-shrink: 0">Call 911</a>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #ECE8E0; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-size: 15px; font-weight: 700">Ask the AI assistant</span>
+        <span style="font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: #EEEAE2; color: #3E4A52">Unlimited · uses your baby’s log</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; max-height: 140px; overflow-y: auto" data-autoscroll>
+        <sc-for list="{{msgs}}" as="m" hint-placeholder-count="2">
+          <div class="tp-msg" style="{{m.style}}">{{m.text}}</div>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap">
+        <sc-for list="{{chips}}" as="c" hint-placeholder-count="3">
+          <button onClick="{{c.ask}}" style="min-height: 36px; padding: 6px 12px; border-radius: 18px; border: 1px solid #CFC9BD; background: #FFFFFF; font-size: 12px; font-weight: 600; color: #1C2B33">{{c.label}}</button>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Your question</label>
+        <input id="q" value="{{draft}}" onChange="{{type}}" placeholder="Type a question…" style="flex: 1; height: 44px; border-radius: 12px; border: 1px solid #CFC9BD; padding: 0 12px; font-size: 14px; color: #1C2B33; background: #F5F3EE">
+        <button onClick="{{send}}" aria-label="Send" style="width: 44px; height: 44px; border-radius: 12px; border: none; background: #0E6E66; display: flex; align-items: center; justify-content: center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #ECE8E0; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 6px">
+        <span style="font-size: 15px; font-weight: 700">Talk to a doctor near you</span>
+        <span style="font-size: 12px; color: #5B6670">Austin, TX</span>
+      </div>
+      <sc-for list="{{docs}}" as="d" hint-placeholder-count="3">
+        <div style="display: flex; align-items: center; gap: 12px; min-height: 60px; border-top: 1px solid #F0ECE4">
+          <span aria-hidden="true" style="{{d.dot}}"></span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; font-weight: 700">{{d.name}}</span>
+            <span style="font-size: 12px; color: #5B6670">{{d.sub}}</span>
+          </span>
+          <button style="height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #0E6E66; background: #FFFFFF; color: #0E6E66; font-size: 13px; font-weight: 700">{{d.cta}}</button>
+        </div>
+      </sc-for>
+      <label style="display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 13px; cursor: pointer; border-top: 1px solid #F0ECE4; padding-top: 4px">
+        <input type="checkbox" checked="{{share}}" onChange="{{toggleShare}}" style="width: 20px; height: 20px; accent-color: #0E6E66; margin: 0">
+        Share today's feed log with the doctor
+      </label>
+    </div>
+  </div>
+
+  <nav style="height: 84px; background: #FFFFFF; border-top: 1px solid #ECE8E0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 18px; box-sizing: border-box">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="Planner.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Plan</a>
+    <a href="Log.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Log</a>
+    <a href="Care.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 700; color: #0E6E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"></path><path d="M9 12h6M12 9v6"></path></svg>Care</a>
+    <a href="Cap.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg>My cap</a>
+  </nav>
+</div></template><template id="tpl-premium-Cap"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F3EE; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C2B33; display: flex; flex-direction: column; overflow: hidden">
+  <div class="tp-screen" style="flex: 1; overflow-y: auto; padding: 48px 20px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 13px; color: #5B6670; font-weight: 500">3 caps registered</span>
+      <span style="font-size: 24px; font-weight: 800; letter-spacing: -0.02em">My cap</span>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 16px 18px; border: 1px solid #ECE8E0; display: flex; flex-direction: column; gap: 12px">
+      <span style="font-size: 16px; font-weight: 700">Will it fit my bottle?</span>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{necks}}" as="n" hint-placeholder-count="2">
+          <button onClick="{{n.pick}}" aria-pressed="{{n.on}}" style="{{n.style}}">{{n.label}}</button>
+        </sc-for>
+      </div>
+      <div style="background: {{fitBg}}; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 14px; font-weight: 700; color: #1C2B33">{{fitTitle}}</span>
+        <span style="font-size: 12px; color: #3E4A52">{{fitSub}}</span>
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 16px 18px; border: 1px solid #ECE8E0; display: flex; gap: 14px; align-items: center">
+      <span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 14px; background: #DDF0EC; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0A524C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7s6 6.3 6 11a6 6 0 0 1-12 0c0-4.7 6-11 6-11z"></path></svg>
+      </span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 14px; font-weight: 700">Clean tonight</span>
+        <span style="font-size: 12px; color: #5B6670">Used 2 days · twist off dock, hand-wash, air-dry</span>
+      </span>
+      <a href="Clean.dc.html" style="font-size: 13px; font-weight: 700; padding: 10px 4px">Guide</a>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 16px 18px; border: 1px solid #ECE8E0; display: flex; gap: 14px; align-items: center">
+      <span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 14px; background: #FBE3D3; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7A3A12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"></path><path d="M12 10v4M12 17h.01"></path></svg>
+      </span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 14px; font-weight: 700">Formula recall alerts</span>
+        <span style="font-size: 12px; color: #5B6670">Watching [YOUR BRAND] · FDA recall list</span>
+      </span>
+      <span style="font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 10px; background: #DDF0EC; color: #0A524C">On</span>
+    </div>
+
+    <div style="background: #1C2B33; color: #FFFFFF; border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+      <span style="font-size: 12px; color: #B9C6CC; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase">Shop</span>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+        <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Extra Twist and Pour cap</span><span style="font-size: 12px; color: #D5DEE2">Dock kit · BPA-free</span></span>
+        <button style="height: 44px; padding: 0 16px; border-radius: 12px; border: none; background: #FBE3D3; color: #1C2B33; font-size: 14px; font-weight: 700">$29.99</button>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+        <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Twist and Pour Premium</span><span style="font-size: 12px; color: #D5DEE2">Active · free trial until Mar 5</span></span>
+        <a href="Premium.dc.html" style="height: 44px; padding: 0 14px; border-radius: 12px; background: #FBE3D3; color: #1C2B33; font-size: 14px; font-weight: 700; display: flex; align-items: center">Manage</a>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+        <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Narrow-neck adapter</span><span style="font-size: 12px; color: #D5DEE2">1 included with your cap · extras</span></span>
+        <button style="height: 44px; padding: 0 16px; border-radius: 12px; border: none; background: #FBE3D3; color: #1C2B33; font-size: 14px; font-weight: 700">$7.99</button>
+      </div>
+    </div>
+  </div>
+
+  <nav style="height: 84px; background: #FFFFFF; border-top: 1px solid #ECE8E0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 18px; box-sizing: border-box">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="Planner.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Plan</a>
+    <a href="Log.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Log</a>
+    <a href="Care.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"></path><path d="M9 12h6M12 9v6"></path></svg>Care</a>
+    <a href="Cap.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 700; color: #0E6E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg>My cap</a>
+  </nav>
+</div></template><template id="tpl-premium-Clean"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F3EE; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C2B33; display: flex; flex-direction: column; overflow: hidden">
+  <div class="tp-screen" style="flex: 1; overflow-y: auto; padding: 44px 20px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <a href="Cap.dc.html" aria-label="Back to My cap" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3DFD6; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C2B33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+      </a>
+      <div style="display: flex; flex-direction: column">
+        <span style="font-size: 13px; color: #5B6670; font-weight: 500">Clean after every use</span>
+        <span style="font-size: 22px; font-weight: 800; letter-spacing: -0.02em">Cleaning guide</span>
+      </div>
+    </div>
+
+    <div style="background: #FBE3D3; border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 14px; font-weight: 700; color: #3A2416">Dry before you refill</span>
+      <span style="font-size: 13px; line-height: 1.5; color: #3A2416">Powdered formula is not sterile, and any moisture left in a compartment makes powder clump and lets germs grow. Only refill the cap when every part is completely dry.</span>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #ECE8E0; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div role="tablist" aria-label="Cleaning method" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #F0ECE4; border-radius: 14px; padding: 4px">
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+          <button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+        </sc-for>
+      </div>
+      <span style="font-size: 12px; color: #5B6670; line-height: 1.5">{{intro}}</span>
+      <div style="display: flex; flex-direction: column">
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+          <button onClick="{{s.toggle}}" aria-pressed="{{s.done}}" style="display: flex; gap: 12px; align-items: flex-start; text-align: left; background: none; border: none; border-top: 1px solid #F0ECE4; padding: 12px 0; color: #1C2B33">
+            <span aria-hidden="true" style="{{s.dot}}">{{s.mark}}</span>
+            <span style="display: flex; flex-direction: column; gap: 2px">
+              <span style="{{s.titleStyle}}">{{s.title}}</span>
+              <span style="font-size: 12px; color: #5B6670; line-height: 1.45">{{s.text}}</span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="height: 6px; background: #EEEAE2; border-radius: 3px; overflow: hidden">
+        <div style="height: 6px; background: #0E6E66; border-radius: 3px; transition: width .35s ease; width: {{progress}}"></div>
+      </div>
+      <span style="font-size: 12px; font-weight: 700; color: #0E6E66">{{progressLabel}}</span>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #ECE8E0; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 15px; font-weight: 700">How often to sanitize?</span>
+      <span style="font-size: 13px; line-height: 1.5"><b>Every day</b> if baby is under 2 months, was born premature, or has a weakened immune system.</span>
+      <span style="font-size: 13px; line-height: 1.5; color: #3E4A52">Older, healthy babies: sanitizing is extra germ protection, as long as parts are cleaned well after each use.</span>
+      <span style="font-size: 12px; line-height: 1.5; color: #5B6670">A dishwasher with hot water and heated drying (or a sanitize setting) counts as sanitizing.</span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 4px; padding: 0 4px">
+      <span style="font-size: 11px; color: #5B6670; line-height: 1.5">[CONFIRM WITH MANUFACTURING: dishwasher-safe and boil-safe parts.] Always follow the cap's care label.</span>
+      <span style="font-size: 11px; color: #5B6670; line-height: 1.5">Source: CDC, How to Clean, Sanitize, and Store Infant Feeding Items.</span>
+    </div>
+  </div>
+
+  <nav style="height: 84px; background: #FFFFFF; border-top: 1px solid #ECE8E0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 18px; box-sizing: border-box">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="Planner.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Plan</a>
+    <a href="Log.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Log</a>
+    <a href="Care.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"></path><path d="M9 12h6M12 9v6"></path></svg>Care</a>
+    <a href="Cap.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 700; color: #0E6E66">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg>My cap</a>
+  </nav>
+</div></template><template id="tpl-premium-Premium"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F3EE; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C2B33; display: flex; flex-direction: column; overflow: hidden">
+  <div class="tp-screen" style="flex: 1; overflow-y: auto; padding: 44px 20px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <a href="Main.dc.html" aria-label="Back to Home" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3DFD6; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C2B33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+      <span style="font-size: 22px; font-weight: 800; letter-spacing: -0.02em">Membership</span>
+    </div>
+    <div style="background: #1C2B33; color: #FFFFFF; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 3px 8px; border-radius: 8px; background: #1C2B33; color: #F6D9A8">Premium member</span>
+      <span style="font-size: 22px; font-weight: 800">You're on Premium</span>
+      <span style="font-size: 13px; color: #D5DEE2; line-height: 1.5">Free trial with your Twist and Pour cap until Mar 5, then $4.99/month. Cancel anytime.</span>
+    </div>
+    <div style="background: #FFFFFF; border: 1px solid #ECE8E0; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 8px; gap: 0">
+      <div style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding-bottom: 8px"><span></span><span style="font-size: 12px; font-weight: 800; text-align: center; color: #5B6670">Free</span><span style="font-size: 12px; font-weight: 800; text-align: center; color: #0E6E66">Premium</span></div>
+      <div style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid #F0ECE4"><span style="font-size: 13px; line-height: 1.35">Cap tracker &amp; mixed-bottle timer</span><span style="font-size: 12px; font-weight: 700; text-align: center; color: #5B6670">✓</span><span style="font-size: 12px; font-weight: 800; text-align: center; color: #0E6E66">✓</span></div><div style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid #F0ECE4"><span style="font-size: 13px; line-height: 1.35">Paced feeding timer &amp; age guide</span><span style="font-size: 12px; font-weight: 700; text-align: center; color: #5B6670">✓</span><span style="font-size: 12px; font-weight: 800; text-align: center; color: #0E6E66">✓</span></div><div style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid #F0ECE4"><span style="font-size: 13px; line-height: 1.35">Emergency info, recall alerts, cleaning guide</span><span style="font-size: 12px; font-weight: 700; text-align: center; color: #5B6670">✓</span><span style="font-size: 12px; font-weight: 800; text-align: center; color: #0E6E66">✓</span></div><div style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid #F0ECE4"><span style="font-size: 13px; line-height: 1.35">Caregiver sharing</span><span style="font-size: 12px; font-weight: 700; text-align: center; color: #5B6670">✓</span><span style="font-size: 12px; font-weight: 800; text-align: center; color: #0E6E66">✓</span></div><div style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid #F0ECE4"><span style="font-size: 13px; line-height: 1.35">Feed log</span><span style="font-size: 12px; font-weight: 700; text-align: center; color: #5B6670">7 days</span><span style="font-size: 12px; font-weight: 800; text-align: center; color: #0E6E66">Full + PDF</span></div><div style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid #F0ECE4"><span style="font-size: 13px; line-height: 1.35">Trip planner</span><span style="font-size: 12px; font-weight: 700; text-align: center; color: #5B6670">1 trip</span><span style="font-size: 12px; font-weight: 800; text-align: center; color: #0E6E66">Unlimited + map</span></div><div style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid #F0ECE4"><span style="font-size: 13px; line-height: 1.35">Paced feed history &amp; alerts</span><span style="font-size: 12px; font-weight: 700; text-align: center; color: #5B6670">—</span><span style="font-size: 12px; font-weight: 800; text-align: center; color: #0E6E66">✓</span></div><div style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid #F0ECE4"><span style="font-size: 13px; line-height: 1.35">AI assistant</span><span style="font-size: 12px; font-weight: 700; text-align: center; color: #5B6670">3/day</span><span style="font-size: 12px; font-weight: 800; text-align: center; color: #0E6E66">Unlimited</span></div><div style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid #F0ECE4"><span style="font-size: 13px; line-height: 1.35">Pediatrician video visits</span><span style="font-size: 12px; font-weight: 700; text-align: center; color: #5B6670">Full price</span><span style="font-size: 12px; font-weight: 800; text-align: center; color: #0E6E66">Member price</span></div>
+    </div>
+    <button style="height: 48px; border-radius: 14px; border: 1px solid #CFC9BD; background: #FFFFFF; color: #1C2B33; font-size: 14px; font-weight: 700">Manage subscription</button>
+    <span style="font-size: 11px; color: #5B6670; line-height: 1.5; padding: 0 4px">Safety features stay free for everyone: mixed-bottle timer, paced feeding guide, emergency info, recall alerts and cleaning guide.</span>
+  </div>
+  <nav style="height: 84px; background: #FFFFFF; border-top: 1px solid #ECE8E0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 18px; box-sizing: border-box">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="Planner.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Plan</a>
+    <a href="Log.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Log</a>
+    <a href="Care.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"></path><path d="M9 12h6M12 9v6"></path></svg>Care</a>
+    <a href="Cap.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5B6670">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg>My cap</a>
+  </nav>
+</div></template>
+<script>
+
+class DCLogic{constructor(p){this.props=p||{};this.state={};}
+ setState(p){this.state=Object.assign({},this.state,typeof p==='function'?p(this.state):p);if(APP.current===this)APP.render();}
+ forceUpdate(){if(APP.current===this)APP.render();}}
+const SCREENS={free:{},premium:{}};
+
+SCREENS["free"]["Main"]={label:'Home',cls:(function(){
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { slots: [true, true, false], mixedAt: null, feedAt: null, now: Date.now() }; }
+  componentDidMount() { this.t = setInterval(() => this.setState({ now: Date.now() }), 1000); }
+  componentWillUnmount() { clearInterval(this.t); }
+  renderVals() {
+    const st = this.state;
+    const slots = st.slots.map((full, i) => ({
+      n: i + 1,
+      label: full ? 'Filled' : 'Empty',
+      sub: full ? '1 feed · 4 oz' : 'Refill tonight',
+      aria: 'Slot ' + (i + 1) + (full ? ', filled' : ', empty'),
+      style: 'height: 96px; border-radius: 16px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 12px; text-align: left; ' + (full ? 'background: #DDF0EC; border: 2px solid #0E6E66;' : 'background: #F5F3EE; border: 2px dashed #CFC9BD;'),
+      toggle: () => { const s = st.slots.slice(); s[i] = !s[i]; this.setState({ slots: s }); }
+    }));
+    const left = st.slots.filter(Boolean).length;
+    let limit = null, start = null;
+    if (st.feedAt) { start = st.feedAt; limit = 3600e3; }
+    else if (st.mixedAt) { start = st.mixedAt; limit = 7200e3; }
+    let clock = '--:--', clockSub = 'No bottle mixed', barW = '0%', badge = 'Idle', badgeBg = '#EEEAE2', badgeFg = '#5B6670';
+    if (start) {
+      const rem = Math.max(0, limit - (st.now - start));
+      const h = Math.floor(rem / 3600e3), m = Math.floor(rem % 3600e3 / 60e3), s = Math.floor(rem % 60e3 / 1e3);
+      clock = h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      clockSub = 'left to use this bottle';
+      barW = (rem / limit * 100).toFixed(1) + '%';
+      if (rem === 0) { badge = 'Discard'; badgeBg = '#FBE0DA'; badgeFg = '#9A2A17'; }
+      else if (st.feedAt) { badge = 'Feeding'; badgeBg = '#FBE3D3'; badgeFg = '#7A3A12'; }
+      else { badge = 'Mixed'; badgeBg = '#DDF0EC'; badgeFg = '#0A524C'; }
+    }
+    return {
+      slots, leftLabel: left + (left === 1 ? ' feed' : ' feeds') + ' left',
+      clock, clockSub, barW, badge, badgeBg, badgeFg,
+      mixLabel: st.mixedAt ? 'Reset timer' : 'I just mixed one',
+      mix: () => this.setState(st.mixedAt ? { mixedAt: null, feedAt: null } : { mixedAt: Date.now(), feedAt: null }),
+      feed: () => this.setState({ feedAt: Date.now(), mixedAt: st.mixedAt || Date.now() })
+    };
+  }
+}
+
+return Component;})()};
+SCREENS["free"]["Planner"]={label:'Plan',cls:(function(){
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { days: 3, perDay: 6, oz: 4, done: [true, false, false, true, false] };
+  }
+  renderVals() {
+    const st = this.state;
+    const mk = (key, label, unit, min, max) => ({
+      label, value: st[key] + unit,
+      decAria: 'Decrease ' + label, incAria: 'Increase ' + label,
+      dec: () => this.setState({ [key]: Math.max(min, st[key] - 1) }),
+      inc: () => this.setState({ [key]: Math.min(max, st[key] + 1) })
+    });
+    const feeds = st.days * st.perDay;
+    const texts = ['3 Twist and Pour caps, filled', 'Narrow-neck adapter', 'Formula tin for refills', 'Bottles × 2', feeds * st.oz + ' fl oz clean water'];
+    const items = texts.map((t, i) => ({
+      text: t, done: st.done[i],
+      textStyle: st.done[i] ? 'color: #5B6670; text-decoration: line-through' : 'color: #1C2B33',
+      toggle: () => { const d = st.done.slice(); d[i] = !d[i]; this.setState({ done: d }); }
+    }));
+    const n = st.done.filter(Boolean).length;
+    return {
+      rows: [mk('days', 'Trip length', ' d', 1, 14), mk('perDay', 'Feeds per day', '', 1, 12), mk('oz', 'Per feed', ' oz', 1, 9)],
+      feeds, loads: Math.ceil(feeds / 3), water: feeds * st.oz,
+      items, doneLabel: n + ' of ' + texts.length + ' packed'
+    };
+  }
+}
+
+return Component;})()};
+SCREENS["free"]["Log"]={label:'Log',cls:(function(){
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { feeds: [
+      { time: '10:40 AM', oz: 4, note: 'Slot 2 · at the airport', who: 'Sarah' },
+      { time: '7:15 AM', oz: 4, note: 'Slot 1 · hotel', who: 'Alex' },
+      { time: '3:30 AM', oz: 3, note: 'Night feed', who: 'Sarah' }
+    ] };
+  }
+  renderVals() {
+    const fs = this.state.feeds;
+    return {
+      feeds: fs, count: fs.length, total: fs.reduce((a, f) => a + f.oz, 0),
+      add: () => {
+        const d = new Date();
+        const t = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        this.setState({ feeds: [{ time: t, oz: 4, note: 'Just now · Slot 3', who: 'Sarah' }].concat(fs) });
+      }
+    };
+  }
+}
+
+return Component;})()};
+SCREENS["free"]["PaceFeed"]={label:'Paced feed',cls:(function(){
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { age: 'm1', lb: 10, bottle: 5, running: false, sec: 0, done: false, cues: [false, false, false, false] };
+    this.ageData = [
+      { id: 'd0', label: 'First week', max: 3, perTxt: '1–3 oz', freqTxt: '8–12×', freqSub: 'feeds / 24 h', note: 'Start with 1–2 oz every 2–3 hrs in the first days, rising to 2–3 oz. A newborn belly is tiny. (CDC, AAP)' },
+      { id: 'w1', label: '1–4 wks', max: 4, perTxt: '2–4 oz', freqTxt: '3–4 h', freqSub: 'between feeds', note: 'By the end of month 1 most babies take at least 3–4 oz every 3–4 hrs. You may need to wake baby to feed. (AAP, CDC)' },
+      { id: 'm1', label: '1–2 mo', max: 5, perTxt: '4–5 oz', freqTxt: '3–4 h', freqSub: 'between feeds', note: 'Amounts usually grow by about 1 oz a month, leveling off at 7–8 oz per feed. (AAP)' },
+      { id: 'm2', label: '2–3 mo', max: 6, perTxt: '5–6 oz', freqTxt: '5–6×', freqSub: 'feeds / 24 h', note: 'Feed on hunger cues, not the clock alone. (Johns Hopkins Medicine)' },
+      { id: 'm3', label: '3–5 mo', max: 7, perTxt: '6–7 oz', freqTxt: '5–6×', freqSub: 'feeds / 24 h', note: 'Solids should not start before 4 months. Formula stays the main food. (Johns Hopkins Medicine)' },
+      { id: 'm6', label: '6–12 mo', max: 8, perTxt: '6–8 oz', freqTxt: '4–5×', freqSub: 'feeds / 24 h', note: 'Formula gradually drops as baby eats more solids. (AAP, CDC)' },
+      { id: 'y1', label: '12 mo+', max: 0 }
+    ];
+    this.bottleSizes = [2, 4, 5, 8, 9];
+  }
+  componentDidMount() { this.t = setInterval(() => { if (this.state.running) this.setState({ sec: this.state.sec + 1 }); }, 1000); }
+  componentWillUnmount() { clearInterval(this.t); }
+  chip(on, extra) {
+    return 'height: 40px; border-radius: 12px; font-size: 13px; font-weight: 700; flex-shrink: 0; ' + (extra || '') + (on ? 'background: #0E6E66; color: #FFFFFF; border: 1px solid #0E6E66;' : 'background: #F5F3EE; color: #1C2B33; border: 1px solid #E3DFD6;');
+  }
+  renderVals() {
+    const st = this.state;
+    const A = this.ageData.find((a) => a.id === st.age);
+    const infant = A.max > 0;
+    const fillOz = infant ? Math.min(A.max, st.bottle) : st.bottle;
+    let bottleWarn = '';
+    if (infant && st.bottle < A.max) bottleWarn = 'This bottle holds less than a typical ' + A.label + ' feed. Offer a second bottle if baby still shows hunger cues.';
+    else if (infant && st.bottle - A.max >= 3) bottleWarn = 'Fill only to about ' + A.max + ' oz. A bigger bottle is fine, but don’t fill it to the top.';
+    const daily = Math.min(32, Math.round(st.lb * 2.5));
+
+    const sip = this.props.sipSeconds ?? 20, pause = this.props.pauseSeconds ?? 5;
+    const pos = st.sec % (sip + pause);
+    const pausing = st.running && pos >= sip;
+    const mm = Math.floor(st.sec / 60), ss = st.sec % 60;
+    let phase = 'Ready', prompt = 'Hold baby upright, bottle flat and nipple half full. Press start when baby latches.', ringColor = '#0E6E66', innerBg = '#FFFFFF', phaseFg = '#5B6670', ringDeg = '0deg';
+    if (st.done) {
+      phase = 'Done'; ringDeg = '360deg'; phaseFg = '#0A524C'; innerBg = '#DDF0EC';
+      prompt = st.sec < 600 ? 'Under 10 minutes. The flow may be too fast, so try a slower-flow nipple next time.' : 'Saved to your log. Hold baby on the other side at the next feed.';
+    } else if (!st.running && st.sec > 0) { phase = 'Paused'; prompt = 'Burp break. Resume when baby is ready.'; ringDeg = (pos / (sip + pause) * 360) + 'deg'; }
+    else if (pausing) { phase = 'Pause'; prompt = 'Lower the bottle so the nipple empties but stays in. Resume when baby sucks again.'; ringColor = '#E58A55'; innerBg = '#FDF1E8'; phaseFg = '#7A3A12'; ringDeg = ((pos - sip) / pause * 360) + 'deg'; }
+    else if (st.running) { phase = 'Sip'; prompt = 'Let baby set the pace. Watch for fullness cues.'; phaseFg = '#0A524C'; ringDeg = (pos / sip * 360) + 'deg'; }
+    const rate = fillOz / 15;
+    const byNow = Math.min(fillOz, rate * st.sec / 60);
+    const paceTxt = st.sec > 0 ? 'At a 15-min pace, about ' + byNow.toFixed(1) + ' of ' + fillOz + ' oz by now' : 'Target pace: about ' + rate.toFixed(1) + ' oz per minute';
+
+    const cueLabels = ['Turns head away', 'Slows or stops sucking', 'Pushes nipple out', 'Falls asleep'];
+    return {
+      ages: this.ageData.map((a) => ({ label: a.label, on: a.id === st.age, style: this.chip(a.id === st.age, 'padding: 0 12px; '), pick: () => this.setState({ age: a.id }) })),
+      bottles: this.bottleSizes.map((b) => ({ label: b + ' oz', on: b === st.bottle, style: this.chip(b === st.bottle, ''), pick: () => this.setState({ bottle: b }) })),
+      lb: st.lb,
+      wDec: () => this.setState({ lb: Math.max(4, st.lb - 1) }),
+      wInc: () => this.setState({ lb: Math.min(30, st.lb + 1) }),
+      isInfant: infant, isToddler: !infant,
+      ageLabel: A.label, perTxt: A.perTxt, freqTxt: A.freqTxt, freqSub: A.freqSub, ageNote: A.note,
+      daily, bottle: st.bottle, fillOz, bottleWarn,
+      phase, prompt, ringColor, ringDeg, innerBg, phaseFg, paceTxt,
+      breathClass: pausing ? 'tp-breath' : '',
+      elapsed: String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0'),
+      toggleLabel: st.done ? 'New feed' : st.running ? 'Pause' : st.sec > 0 ? 'Resume' : 'Start',
+      toggle: () => st.done ? this.setState({ running: false, sec: 0, done: false, cues: [false, false, false, false] }) : this.setState({ running: !st.running }),
+      finish: () => this.setState({ running: false, done: true }),
+      cues: cueLabels.map((label, i) => ({
+        label, on: st.cues[i],
+        style: 'min-height: 44px; border-radius: 12px; font-size: 13px; font-weight: 600; padding: 8px 10px; ' + (st.cues[i] ? 'background: #FBE3D3; border: 2px solid #E58A55; color: #5B2A0D;' : 'background: #F5F3EE; border: 2px solid transparent; color: #1C2B33;'),
+        toggle: () => { const c = st.cues.slice(); c[i] = !c[i]; this.setState({ cues: c }); }
+      })),
+      anyCue: st.cues.some(Boolean)
+    };
+  }
+}
+
+return Component;})()};
+SCREENS["free"]["Care"]={label:'Care',cls:(function(){
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { draft: '', share: true, msgs: [
+      { me: true, text: 'Baby spit up a little after the last bottle. Is that normal?' },
+      { me: false, text: 'Small spit-ups after feeds are common. Try pausing more often and keeping baby upright for 20–30 min. See a doctor if it is forceful, green, or baby seems unwell.' }
+    ] };
+    this.answers = {
+      fever: 'Under 3 months, a fever of 100.4°F or higher needs a doctor right away. Older babies: check how they are eating and acting, and call your pediatrician if you are worried.',
+      refuse: 'Skipping one feed can happen. Count wet diapers. Fewer than usual, or refusing several feeds in a row, is a reason to call a doctor today.',
+      formula: 'Ask your pediatrician before switching formulas. Change gradually unless the doctor says otherwise.',
+      other: 'I can share general info, but I cannot examine your baby. If you are unsure, tap "Video call" below to reach a pediatrician.'
+    };
+  }
+  ask(q, key) {
+    this.used = (this.used || 0) + 1;
+    if (this.used > 3) {
+      if (window.TP_upsell) window.TP_upsell('Unlimited AI answers');
+      this.setState({ draft: '', msgs: this.state.msgs.concat([{ me: true, text: q }, { me: false, text: 'You’ve used your 3 free questions for today. Upgrade to Premium for unlimited answers, or tap Video call below to talk to a pediatrician.' }]) });
+      return;
+    }
+    const msgs = this.state.msgs.concat([{ me: true, text: q }, { me: false, text: this.answers[key] }]);
+    this.setState({ msgs, draft: '' });
+  }
+  renderVals() {
+    const st = this.state;
+    const bubble = (me) => 'max-width: 85%; padding: 10px 12px; border-radius: 14px; font-size: 13px; line-height: 1.45; ' + (me ? 'align-self: flex-end; background: #0E6E66; color: #FFFFFF; border-bottom-right-radius: 4px;' : 'align-self: flex-start; background: #F5F3EE; color: #1C2B33; border-bottom-left-radius: 4px;');
+    const dot = (c) => 'width: 12px; height: 12px; border-radius: 6px; flex-shrink: 0; background: ' + c;
+    return {
+      msgs: st.msgs.map((m) => ({ text: m.text, style: bubble(m.me) })),
+      chips: [
+        { label: 'Fever?', ask: () => this.ask('My baby feels warm. What should I do?', 'fever') },
+        { label: 'Refusing bottle', ask: () => this.ask('Baby is refusing the bottle.', 'refuse') },
+        { label: 'Switch formula?', ask: () => this.ask('Should I switch formula?', 'formula') }
+      ],
+      draft: st.draft,
+      type: (e) => this.setState({ draft: e.target.value }),
+      send: () => { if (st.draft.trim()) this.ask(st.draft.trim(), 'other'); },
+      docs: [
+        { name: 'Pediatric video visit', sub: '24/7 · next doctor in ~15 min', cta: 'Video call', dot: dot('#0E6E66') },
+        { name: '[CLINIC NAME] Pediatrics', sub: '1.2 mi · open until 8 PM', cta: 'Book', dot: dot('#E58A55') },
+        { name: 'Nurse advice line', sub: 'Free with most insurance', cta: 'Call', dot: dot('#5B6670') }
+      ],
+      share: st.share,
+      toggleShare: () => this.setState({ share: !st.share })
+    };
+  }
+}
+
+return Component;})()};
+SCREENS["free"]["Cap"]={label:'My cap',cls:(function(){
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { neck: 'wide' }; }
+  renderVals() {
+    const on = this.state.neck;
+    const mk = (id, label) => ({
+      label, on: on === id,
+      pick: () => this.setState({ neck: id }),
+      style: 'height: 44px; border-radius: 12px; font-size: 14px; font-weight: 700; ' + (on === id ? 'background: #0E6E66; color: #FFFFFF; border: none;' : 'background: #FFFFFF; color: #1C2B33; border: 1px solid #CFC9BD;')
+    });
+    const wide = on === 'wide';
+    return {
+      necks: [mk('wide', 'Wide-neck'), mk('narrow', 'Standard / narrow')],
+      fitBg: wide ? '#DDF0EC' : '#FBE3D3',
+      fitTitle: wide ? 'Fits directly on the dock' : 'Needs the narrow-neck adapter',
+      fitSub: wide ? 'Twist the dock onto the bottle, unlock, press to pour.' : 'Use the adapter included with your cap. It screws between bottle and dock.'
+    };
+  }
+}
+
+return Component;})()};
+SCREENS["free"]["Clean"]={label:'Cleaning',cls:(function(){
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { tab: 'hand', done: {} };
+    this.guides = {
+      hand: { label: 'By hand', intro: 'Use a clean basin and brush kept only for baby feeding items, not the kitchen sink.', steps: [
+        ['Wash your hands', 'Soap and water before touching the parts.'],
+        ['Take the cap apart', 'Separate the dock, the 3 compartments, the button and the adapter.'],
+        ['Rinse', 'Rinse each part under running water to remove leftover powder.'],
+        ['Wash and scrub', 'Hot, soapy water in a clean basin. Scrub each compartment and the thread with a clean brush.'],
+        ['Rinse again', 'Under running water or in fresh clean water.'],
+        ['Air-dry completely', 'On a clean, unused towel or paper towel. Don’t rub or pat dry with a dish towel.']
+      ] },
+      dish: { label: 'Dishwasher', intro: 'Only if the parts are dishwasher-safe. Put small parts in a closed-top basket on the top rack.', steps: [
+        ['Take the cap apart', 'Separate the dock, the 3 compartments, the button and the adapter.'],
+        ['Rinse', 'Rinse each part to remove leftover powder.'],
+        ['Top rack, closed basket', 'Small parts go in a closed-top basket so they don’t fall.'],
+        ['Hot water + heated dry', 'Use hot water and heated drying, or the sanitize setting.'],
+        ['Check it’s dry', 'If anything is still damp, air-dry it on a clean towel before refilling.']
+      ] },
+      san: { label: 'Sanitize', intro: 'Clean the parts first, then use one method. Check which methods the cap’s care label allows.', steps: [
+        ['Boil', 'Cover the clean parts with water, bring to a boil and boil for 5 minutes. Remove with clean tongs.'],
+        ['Or steam', 'Use a microwave or plug-in steam sanitizer and follow its instructions.'],
+        ['Or bleach soak', '2 tsp unscented bleach per gallon of water. Fully submerge for at least 2 minutes. Don’t rinse after.'],
+        ['Air-dry completely', 'On a clean, unused towel, away from dust. Then reassemble with clean hands.']
+      ] }
+    };
+  }
+  renderVals() {
+    const st = this.state;
+    const g = this.guides[st.tab];
+    const doneList = st.done[st.tab] || [];
+    const steps = g.steps.map((s, i) => {
+      const d = !!doneList[i];
+      return {
+        title: s[0], text: s[1], done: d, mark: d ? '✓' : String(i + 1),
+        dot: 'width: 28px; height: 28px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; ' + (d ? 'background: #0E6E66; color: #FFFFFF;' : 'background: #DDF0EC; color: #0A524C;'),
+        titleStyle: 'font-size: 14px; font-weight: 700; ' + (d ? 'color: #5B6670; text-decoration: line-through;' : 'color: #1C2B33;'),
+        toggle: () => { const cur = (st.done[st.tab] || []).slice(); cur[i] = !cur[i]; this.setState({ done: Object.assign({}, st.done, { [st.tab]: cur }) }); }
+      };
+    });
+    const n = steps.filter((s) => s.done).length;
+    return {
+      tabs: Object.keys(this.guides).map((k) => ({
+        label: this.guides[k].label, on: k === st.tab,
+        pick: () => this.setState({ tab: k }),
+        style: 'height: 40px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; ' + (k === st.tab ? 'background: #FFFFFF; color: #1C2B33; box-shadow: 0 1px 4px rgba(28,43,51,.12);' : 'background: transparent; color: #5B6670;')
+      })),
+      intro: g.intro, steps,
+      progress: (n / steps.length * 100) + '%',
+      progressLabel: n === steps.length ? 'All done. Ready to refill once dry.' : n + ' of ' + steps.length + ' steps done'
+    };
+  }
+}
+
+return Component;})()};
+SCREENS["premium"]["Main"]={label:'Home',cls:(function(){
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { slots: [true, true, false], mixedAt: null, feedAt: null, now: Date.now() }; }
+  componentDidMount() { this.t = setInterval(() => this.setState({ now: Date.now() }), 1000); }
+  componentWillUnmount() { clearInterval(this.t); }
+  renderVals() {
+    const st = this.state;
+    const slots = st.slots.map((full, i) => ({
+      n: i + 1,
+      label: full ? 'Filled' : 'Empty',
+      sub: full ? '1 feed · 4 oz' : 'Refill tonight',
+      aria: 'Slot ' + (i + 1) + (full ? ', filled' : ', empty'),
+      style: 'height: 96px; border-radius: 16px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 12px; text-align: left; ' + (full ? 'background: #DDF0EC; border: 2px solid #0E6E66;' : 'background: #F5F3EE; border: 2px dashed #CFC9BD;'),
+      toggle: () => { const s = st.slots.slice(); s[i] = !s[i]; this.setState({ slots: s }); }
+    }));
+    const left = st.slots.filter(Boolean).length;
+    let limit = null, start = null;
+    if (st.feedAt) { start = st.feedAt; limit = 3600e3; }
+    else if (st.mixedAt) { start = st.mixedAt; limit = 7200e3; }
+    let clock = '--:--', clockSub = 'No bottle mixed', barW = '0%', badge = 'Idle', badgeBg = '#EEEAE2', badgeFg = '#5B6670';
+    if (start) {
+      const rem = Math.max(0, limit - (st.now - start));
+      const h = Math.floor(rem / 3600e3), m = Math.floor(rem % 3600e3 / 60e3), s = Math.floor(rem % 60e3 / 1e3);
+      clock = h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      clockSub = 'left to use this bottle';
+      barW = (rem / limit * 100).toFixed(1) + '%';
+      if (rem === 0) { badge = 'Discard'; badgeBg = '#FBE0DA'; badgeFg = '#9A2A17'; }
+      else if (st.feedAt) { badge = 'Feeding'; badgeBg = '#FBE3D3'; badgeFg = '#7A3A12'; }
+      else { badge = 'Mixed'; badgeBg = '#DDF0EC'; badgeFg = '#0A524C'; }
+    }
+    return {
+      slots, leftLabel: left + (left === 1 ? ' feed' : ' feeds') + ' left',
+      clock, clockSub, barW, badge, badgeBg, badgeFg,
+      mixLabel: st.mixedAt ? 'Reset timer' : 'I just mixed one',
+      mix: () => this.setState(st.mixedAt ? { mixedAt: null, feedAt: null } : { mixedAt: Date.now(), feedAt: null }),
+      feed: () => this.setState({ feedAt: Date.now(), mixedAt: st.mixedAt || Date.now() })
+    };
+  }
+}
+
+return Component;})()};
+SCREENS["premium"]["Planner"]={label:'Plan',cls:(function(){
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { days: 3, perDay: 6, oz: 4, done: [true, false, false, true, false] };
+  }
+  renderVals() {
+    const st = this.state;
+    const mk = (key, label, unit, min, max) => ({
+      label, value: st[key] + unit,
+      decAria: 'Decrease ' + label, incAria: 'Increase ' + label,
+      dec: () => this.setState({ [key]: Math.max(min, st[key] - 1) }),
+      inc: () => this.setState({ [key]: Math.min(max, st[key] + 1) })
+    });
+    const feeds = st.days * st.perDay;
+    const texts = ['3 Twist and Pour caps, filled', 'Narrow-neck adapter', 'Formula tin for refills', 'Bottles × 2', feeds * st.oz + ' fl oz clean water'];
+    const items = texts.map((t, i) => ({
+      text: t, done: st.done[i],
+      textStyle: st.done[i] ? 'color: #5B6670; text-decoration: line-through' : 'color: #1C2B33',
+      toggle: () => { const d = st.done.slice(); d[i] = !d[i]; this.setState({ done: d }); }
+    }));
+    const n = st.done.filter(Boolean).length;
+    return {
+      rows: [mk('days', 'Trip length', ' d', 1, 14), mk('perDay', 'Feeds per day', '', 1, 12), mk('oz', 'Per feed', ' oz', 1, 9)],
+      feeds, loads: Math.ceil(feeds / 3), water: feeds * st.oz,
+      items, doneLabel: n + ' of ' + texts.length + ' packed'
+    };
+  }
+}
+
+return Component;})()};
+SCREENS["premium"]["Log"]={label:'Log',cls:(function(){
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { feeds: [
+      { time: '10:40 AM', oz: 4, note: 'Slot 2 · at the airport', who: 'Sarah' },
+      { time: '7:15 AM', oz: 4, note: 'Slot 1 · hotel', who: 'Alex' },
+      { time: '3:30 AM', oz: 3, note: 'Night feed', who: 'Sarah' }
+    ] };
+  }
+  renderVals() {
+    const fs = this.state.feeds;
+    return {
+      feeds: fs, count: fs.length, total: fs.reduce((a, f) => a + f.oz, 0),
+      add: () => {
+        const d = new Date();
+        const t = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        this.setState({ feeds: [{ time: t, oz: 4, note: 'Just now · Slot 3', who: 'Sarah' }].concat(fs) });
+      }
+    };
+  }
+}
+
+return Component;})()};
+SCREENS["premium"]["PaceFeed"]={label:'Paced feed',cls:(function(){
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { age: 'm1', lb: 10, bottle: 5, running: false, sec: 0, done: false, cues: [false, false, false, false] };
+    this.ageData = [
+      { id: 'd0', label: 'First week', max: 3, perTxt: '1–3 oz', freqTxt: '8–12×', freqSub: 'feeds / 24 h', note: 'Start with 1–2 oz every 2–3 hrs in the first days, rising to 2–3 oz. A newborn belly is tiny. (CDC, AAP)' },
+      { id: 'w1', label: '1–4 wks', max: 4, perTxt: '2–4 oz', freqTxt: '3–4 h', freqSub: 'between feeds', note: 'By the end of month 1 most babies take at least 3–4 oz every 3–4 hrs. You may need to wake baby to feed. (AAP, CDC)' },
+      { id: 'm1', label: '1–2 mo', max: 5, perTxt: '4–5 oz', freqTxt: '3–4 h', freqSub: 'between feeds', note: 'Amounts usually grow by about 1 oz a month, leveling off at 7–8 oz per feed. (AAP)' },
+      { id: 'm2', label: '2–3 mo', max: 6, perTxt: '5–6 oz', freqTxt: '5–6×', freqSub: 'feeds / 24 h', note: 'Feed on hunger cues, not the clock alone. (Johns Hopkins Medicine)' },
+      { id: 'm3', label: '3–5 mo', max: 7, perTxt: '6–7 oz', freqTxt: '5–6×', freqSub: 'feeds / 24 h', note: 'Solids should not start before 4 months. Formula stays the main food. (Johns Hopkins Medicine)' },
+      { id: 'm6', label: '6–12 mo', max: 8, perTxt: '6–8 oz', freqTxt: '4–5×', freqSub: 'feeds / 24 h', note: 'Formula gradually drops as baby eats more solids. (AAP, CDC)' },
+      { id: 'y1', label: '12 mo+', max: 0 }
+    ];
+    this.bottleSizes = [2, 4, 5, 8, 9];
+  }
+  componentDidMount() { this.t = setInterval(() => { if (this.state.running) this.setState({ sec: this.state.sec + 1 }); }, 1000); }
+  componentWillUnmount() { clearInterval(this.t); }
+  chip(on, extra) {
+    return 'height: 40px; border-radius: 12px; font-size: 13px; font-weight: 700; flex-shrink: 0; ' + (extra || '') + (on ? 'background: #0E6E66; color: #FFFFFF; border: 1px solid #0E6E66;' : 'background: #F5F3EE; color: #1C2B33; border: 1px solid #E3DFD6;');
+  }
+  renderVals() {
+    const st = this.state;
+    const A = this.ageData.find((a) => a.id === st.age);
+    const infant = A.max > 0;
+    const fillOz = infant ? Math.min(A.max, st.bottle) : st.bottle;
+    let bottleWarn = '';
+    if (infant && st.bottle < A.max) bottleWarn = 'This bottle holds less than a typical ' + A.label + ' feed. Offer a second bottle if baby still shows hunger cues.';
+    else if (infant && st.bottle - A.max >= 3) bottleWarn = 'Fill only to about ' + A.max + ' oz. A bigger bottle is fine, but don’t fill it to the top.';
+    const daily = Math.min(32, Math.round(st.lb * 2.5));
+
+    const sip = this.props.sipSeconds ?? 20, pause = this.props.pauseSeconds ?? 5;
+    const pos = st.sec % (sip + pause);
+    const pausing = st.running && pos >= sip;
+    const mm = Math.floor(st.sec / 60), ss = st.sec % 60;
+    let phase = 'Ready', prompt = 'Hold baby upright, bottle flat and nipple half full. Press start when baby latches.', ringColor = '#0E6E66', innerBg = '#FFFFFF', phaseFg = '#5B6670', ringDeg = '0deg';
+    if (st.done) {
+      phase = 'Done'; ringDeg = '360deg'; phaseFg = '#0A524C'; innerBg = '#DDF0EC';
+      prompt = st.sec < 600 ? 'Under 10 minutes. The flow may be too fast, so try a slower-flow nipple next time.' : 'Saved to your log. Hold baby on the other side at the next feed.';
+    } else if (!st.running && st.sec > 0) { phase = 'Paused'; prompt = 'Burp break. Resume when baby is ready.'; ringDeg = (pos / (sip + pause) * 360) + 'deg'; }
+    else if (pausing) { phase = 'Pause'; prompt = 'Lower the bottle so the nipple empties but stays in. Resume when baby sucks again.'; ringColor = '#E58A55'; innerBg = '#FDF1E8'; phaseFg = '#7A3A12'; ringDeg = ((pos - sip) / pause * 360) + 'deg'; }
+    else if (st.running) { phase = 'Sip'; prompt = 'Let baby set the pace. Watch for fullness cues.'; phaseFg = '#0A524C'; ringDeg = (pos / sip * 360) + 'deg'; }
+    const rate = fillOz / 15;
+    const byNow = Math.min(fillOz, rate * st.sec / 60);
+    const paceTxt = st.sec > 0 ? 'At a 15-min pace, about ' + byNow.toFixed(1) + ' of ' + fillOz + ' oz by now' : 'Target pace: about ' + rate.toFixed(1) + ' oz per minute';
+
+    const cueLabels = ['Turns head away', 'Slows or stops sucking', 'Pushes nipple out', 'Falls asleep'];
+    return {
+      ages: this.ageData.map((a) => ({ label: a.label, on: a.id === st.age, style: this.chip(a.id === st.age, 'padding: 0 12px; '), pick: () => this.setState({ age: a.id }) })),
+      bottles: this.bottleSizes.map((b) => ({ label: b + ' oz', on: b === st.bottle, style: this.chip(b === st.bottle, ''), pick: () => this.setState({ bottle: b }) })),
+      lb: st.lb,
+      wDec: () => this.setState({ lb: Math.max(4, st.lb - 1) }),
+      wInc: () => this.setState({ lb: Math.min(30, st.lb + 1) }),
+      isInfant: infant, isToddler: !infant,
+      ageLabel: A.label, perTxt: A.perTxt, freqTxt: A.freqTxt, freqSub: A.freqSub, ageNote: A.note,
+      daily, bottle: st.bottle, fillOz, bottleWarn,
+      phase, prompt, ringColor, ringDeg, innerBg, phaseFg, paceTxt,
+      breathClass: pausing ? 'tp-breath' : '',
+      elapsed: String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0'),
+      toggleLabel: st.done ? 'New feed' : st.running ? 'Pause' : st.sec > 0 ? 'Resume' : 'Start',
+      toggle: () => st.done ? this.setState({ running: false, sec: 0, done: false, cues: [false, false, false, false] }) : this.setState({ running: !st.running }),
+      finish: () => this.setState({ running: false, done: true }),
+      cues: cueLabels.map((label, i) => ({
+        label, on: st.cues[i],
+        style: 'min-height: 44px; border-radius: 12px; font-size: 13px; font-weight: 600; padding: 8px 10px; ' + (st.cues[i] ? 'background: #FBE3D3; border: 2px solid #E58A55; color: #5B2A0D;' : 'background: #F5F3EE; border: 2px solid transparent; color: #1C2B33;'),
+        toggle: () => { const c = st.cues.slice(); c[i] = !c[i]; this.setState({ cues: c }); }
+      })),
+      anyCue: st.cues.some(Boolean)
+    };
+  }
+}
+
+return Component;})()};
+SCREENS["premium"]["Care"]={label:'Care',cls:(function(){
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { draft: '', share: true, msgs: [
+      { me: true, text: 'Baby spit up a little after the last bottle. Is that normal?' },
+      { me: false, text: 'Small spit-ups after feeds are common. Try pausing more often and keeping baby upright for 20–30 min. See a doctor if it is forceful, green, or baby seems unwell.' }
+    ] };
+    this.answers = {
+      fever: 'Under 3 months, a fever of 100.4°F or higher needs a doctor right away. Older babies: check how they are eating and acting, and call your pediatrician if you are worried.',
+      refuse: 'Skipping one feed can happen. Count wet diapers. Fewer than usual, or refusing several feeds in a row, is a reason to call a doctor today.',
+      formula: 'Ask your pediatrician before switching formulas. Change gradually unless the doctor says otherwise.',
+      other: 'I can share general info, but I cannot examine your baby. If you are unsure, tap "Video call" below to reach a pediatrician.'
+    };
+  }
+  ask(q, key) {
+    const msgs = this.state.msgs.concat([{ me: true, text: q }, { me: false, text: this.answers[key] }]);
+    this.setState({ msgs, draft: '' });
+  }
+  renderVals() {
+    const st = this.state;
+    const bubble = (me) => 'max-width: 85%; padding: 10px 12px; border-radius: 14px; font-size: 13px; line-height: 1.45; ' + (me ? 'align-self: flex-end; background: #0E6E66; color: #FFFFFF; border-bottom-right-radius: 4px;' : 'align-self: flex-start; background: #F5F3EE; color: #1C2B33; border-bottom-left-radius: 4px;');
+    const dot = (c) => 'width: 12px; height: 12px; border-radius: 6px; flex-shrink: 0; background: ' + c;
+    return {
+      msgs: st.msgs.map((m) => ({ text: m.text, style: bubble(m.me) })),
+      chips: [
+        { label: 'Fever?', ask: () => this.ask('My baby feels warm. What should I do?', 'fever') },
+        { label: 'Refusing bottle', ask: () => this.ask('Baby is refusing the bottle.', 'refuse') },
+        { label: 'Switch formula?', ask: () => this.ask('Should I switch formula?', 'formula') }
+      ],
+      draft: st.draft,
+      type: (e) => this.setState({ draft: e.target.value }),
+      send: () => { if (st.draft.trim()) this.ask(st.draft.trim(), 'other'); },
+      docs: [
+        { name: 'Pediatric video visit', sub: '24/7 · member price · ~15 min', cta: 'Video call', dot: dot('#0E6E66') },
+        { name: '[CLINIC NAME] Pediatrics', sub: '1.2 mi · open until 8 PM', cta: 'Book', dot: dot('#E58A55') },
+        { name: 'Nurse advice line', sub: 'Free with most insurance', cta: 'Call', dot: dot('#5B6670') }
+      ],
+      share: st.share,
+      toggleShare: () => this.setState({ share: !st.share })
+    };
+  }
+}
+
+return Component;})()};
+SCREENS["premium"]["Cap"]={label:'My cap',cls:(function(){
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { neck: 'wide' }; }
+  renderVals() {
+    const on = this.state.neck;
+    const mk = (id, label) => ({
+      label, on: on === id,
+      pick: () => this.setState({ neck: id }),
+      style: 'height: 44px; border-radius: 12px; font-size: 14px; font-weight: 700; ' + (on === id ? 'background: #0E6E66; color: #FFFFFF; border: none;' : 'background: #FFFFFF; color: #1C2B33; border: 1px solid #CFC9BD;')
+    });
+    const wide = on === 'wide';
+    return {
+      necks: [mk('wide', 'Wide-neck'), mk('narrow', 'Standard / narrow')],
+      fitBg: wide ? '#DDF0EC' : '#FBE3D3',
+      fitTitle: wide ? 'Fits directly on the dock' : 'Needs the narrow-neck adapter',
+      fitSub: wide ? 'Twist the dock onto the bottle, unlock, press to pour.' : 'Use the adapter included with your cap. It screws between bottle and dock.'
+    };
+  }
+}
+
+return Component;})()};
+SCREENS["premium"]["Clean"]={label:'Cleaning',cls:(function(){
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { tab: 'hand', done: {} };
+    this.guides = {
+      hand: { label: 'By hand', intro: 'Use a clean basin and brush kept only for baby feeding items, not the kitchen sink.', steps: [
+        ['Wash your hands', 'Soap and water before touching the parts.'],
+        ['Take the cap apart', 'Separate the dock, the 3 compartments, the button and the adapter.'],
+        ['Rinse', 'Rinse each part under running water to remove leftover powder.'],
+        ['Wash and scrub', 'Hot, soapy water in a clean basin. Scrub each compartment and the thread with a clean brush.'],
+        ['Rinse again', 'Under running water or in fresh clean water.'],
+        ['Air-dry completely', 'On a clean, unused towel or paper towel. Don’t rub or pat dry with a dish towel.']
+      ] },
+      dish: { label: 'Dishwasher', intro: 'Only if the parts are dishwasher-safe. Put small parts in a closed-top basket on the top rack.', steps: [
+        ['Take the cap apart', 'Separate the dock, the 3 compartments, the button and the adapter.'],
+        ['Rinse', 'Rinse each part to remove leftover powder.'],
+        ['Top rack, closed basket', 'Small parts go in a closed-top basket so they don’t fall.'],
+        ['Hot water + heated dry', 'Use hot water and heated drying, or the sanitize setting.'],
+        ['Check it’s dry', 'If anything is still damp, air-dry it on a clean towel before refilling.']
+      ] },
+      san: { label: 'Sanitize', intro: 'Clean the parts first, then use one method. Check which methods the cap’s care label allows.', steps: [
+        ['Boil', 'Cover the clean parts with water, bring to a boil and boil for 5 minutes. Remove with clean tongs.'],
+        ['Or steam', 'Use a microwave or plug-in steam sanitizer and follow its instructions.'],
+        ['Or bleach soak', '2 tsp unscented bleach per gallon of water. Fully submerge for at least 2 minutes. Don’t rinse after.'],
+        ['Air-dry completely', 'On a clean, unused towel, away from dust. Then reassemble with clean hands.']
+      ] }
+    };
+  }
+  renderVals() {
+    const st = this.state;
+    const g = this.guides[st.tab];
+    const doneList = st.done[st.tab] || [];
+    const steps = g.steps.map((s, i) => {
+      const d = !!doneList[i];
+      return {
+        title: s[0], text: s[1], done: d, mark: d ? '✓' : String(i + 1),
+        dot: 'width: 28px; height: 28px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; ' + (d ? 'background: #0E6E66; color: #FFFFFF;' : 'background: #DDF0EC; color: #0A524C;'),
+        titleStyle: 'font-size: 14px; font-weight: 700; ' + (d ? 'color: #5B6670; text-decoration: line-through;' : 'color: #1C2B33;'),
+        toggle: () => { const cur = (st.done[st.tab] || []).slice(); cur[i] = !cur[i]; this.setState({ done: Object.assign({}, st.done, { [st.tab]: cur }) }); }
+      };
+    });
+    const n = steps.filter((s) => s.done).length;
+    return {
+      tabs: Object.keys(this.guides).map((k) => ({
+        label: this.guides[k].label, on: k === st.tab,
+        pick: () => this.setState({ tab: k }),
+        style: 'height: 40px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; ' + (k === st.tab ? 'background: #FFFFFF; color: #1C2B33; box-shadow: 0 1px 4px rgba(28,43,51,.12);' : 'background: transparent; color: #5B6670;')
+      })),
+      intro: g.intro, steps,
+      progress: (n / steps.length * 100) + '%',
+      progressLabel: n === steps.length ? 'All done. Ready to refill once dry.' : n + ' of ' + steps.length + ' steps done'
+    };
+  }
+}
+
+return Component;})()};
+SCREENS["premium"]["Premium"]={label:"Membership",cls:(function(){class Component extends DCLogic{renderVals(){return {};}}
+return Component;})()};
+
+const APP={inst:{},current:null,name:null,plan:null};
+const RX=/\{\{\s*([^}]+?)\s*\}\}/g, FULL=/^\{\{\s*([^}]+?)\s*\}\}$/;
+function get(sc,p){if(p==='true')return true;if(p==='false')return false;if(/^-?\d/.test(p))return +p;
+ return p.split('.').reduce((o,k)=>o==null?undefined:o[k],sc);}
+function interp(str,sc){return str.replace(RX,(m,p)=>{const v=get(sc,p);return v==null?'':String(v);});}
+function build(nodes,sc,out){for(const n of nodes){
+ if(n.nodeType===3){out.appendChild(document.createTextNode(interp(n.nodeValue,sc)));continue;}
+ if(n.nodeType!==1)continue;const tag=n.localName;
+ if(tag==='sc-for'){const m=FULL.exec(n.getAttribute('list')||'');const list=(m&&get(sc,m[1]))||[];const as=n.getAttribute('as')||'item';
+  list.forEach((it,i)=>{const s2=Object.assign({},sc,{[as]:it,$index:i});build(n.childNodes,s2,out);});continue;}
+ if(tag==='sc-if'){const m=FULL.exec(n.getAttribute('value')||'');if(m&&get(sc,m[1]))build(n.childNodes,sc,out);continue;}
+ const el=document.createElementNS(n.namespaceURI,tag);el._h={};
+ for(const a of Array.from(n.attributes)){const nm=a.name,v=a.value;if(nm.startsWith('hint-'))continue;
+  const m=FULL.exec(v);
+  if(/^on/.test(nm)&&m){let t=nm.slice(2);if(t==='change'&&!(tag==='input'&&n.getAttribute('type')==='checkbox'))t='input';el._h[t]=get(sc,m[1]);continue;}
+  if(tag==='input'&&nm==='checked'){el._chk=!!(m?get(sc,m[1]):true);if(el._chk)el.setAttribute('checked','');continue;}
+  if(tag==='input'&&nm==='value'){el._val=m?String(get(sc,m[1])??''):v;el.setAttribute('value',el._val);continue;}
+  el.setAttribute(nm,m?String(get(sc,m[1])??''):interp(v,sc));}
+ build(n.childNodes,sc,el);out.appendChild(el);}return out;}
+function patchKids(o,n){const nk=Array.from(n.childNodes),ok=Array.from(o.childNodes);
+ nk.forEach((c,i)=>{if(i<ok.length)patch(ok[i],c);else o.appendChild(c);});for(let i=nk.length;i<ok.length;i++)ok[i].remove();}
+function patch(o,n){if(o.nodeType!==n.nodeType||o.nodeName!==n.nodeName){o.replaceWith(n);return;}
+ if(o.nodeType===3){if(o.nodeValue!==n.nodeValue)o.nodeValue=n.nodeValue;return;}
+ for(const a of Array.from(o.attributes))if(!n.hasAttribute(a.name))o.removeAttribute(a.name);
+ for(const a of Array.from(n.attributes))if(o.getAttribute(a.name)!==a.value)o.setAttribute(a.name,a.value);
+ o._h=n._h;if(n._val!==undefined&&o.value!==n._val)o.value=n._val;if(n._chk!==undefined)o.checked=n._chk;
+ patchKids(o,n);}
+const root=()=>document.getElementById('screen');
+APP.render=function(){const c=APP.current;if(!c)return;const sc=c.renderVals();
+ const key=APP.plan+'-'+APP.name;
+ const frag=build(document.getElementById('tpl-'+key).content.childNodes,sc,document.createElement('div'));
+ const r=root();if(!r.firstChild||r._for!==key){r.innerHTML='';while(frag.firstChild)r.appendChild(frag.firstChild);r._for=key;}
+ else patchKids(r,frag);
+ r.querySelectorAll('[data-autoscroll]').forEach(e=>{if(e._n!==e.childNodes.length){e._n=e.childNodes.length;e.scrollTop=e.scrollHeight;}});};
+APP.go=function(name){const S=SCREENS[APP.plan];if(!S[name])return;APP.name=name;const key=APP.plan+'-'+name;let i=APP.inst[key];
+ if(!i){i=new S[name].cls({});APP.inst[key]=i;APP.current=i;root()._for=null;APP.render();i.componentDidMount&&i.componentDidMount();}
+ else{APP.current=i;}root()._for=null;APP.render();
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.s===name?'page':'false'));};
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400);}
+/* upsell sheet */
+const sheet=()=>document.getElementById('upsell');
+window.TP_upsell=function(feature){const el=sheet();
+ document.getElementById('up-feature').textContent=feature&&feature!=='general'?feature.replace(/&amp;/g,'&')+' is a Premium feature.':'Get everything Twist and Pour offers.';
+ el.hidden=false;requestAnimationFrame(()=>el.classList.add('on'));setTimeout(()=>document.getElementById('up-buy').focus(),50);};
+function closeSheet(){const el=sheet();el.classList.remove('on');setTimeout(()=>{el.hidden=true;},250);}
+document.getElementById('up-close').onclick=closeSheet;
+document.getElementById('up-later').onclick=closeSheet;
+document.getElementById('upsell').addEventListener('click',e=>{if(e.target.id==='upsell')closeSheet();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet().hidden)closeSheet();});
+document.getElementById('up-buy').onclick=()=>{closeSheet();const cur=APP.name;setPlan('premium',cur);toast('Premium unlocked: 3 months free');};
+function handler(type){return e=>{let el=e.target;
+ if(type==='click'){const a=el.closest&&el.closest('a');if(a&&root().contains(a)){const h=a.getAttribute('href')||'';
+  if(h.endsWith('.dc.html')){e.preventDefault();const target=h.replace('.dc.html','').split('/').pop();
+   if(target==='Premium'&&APP.plan==='free'){TP_upsell(a.getAttribute('data-upsell')||'general');return;}
+   APP.go(target);return;}
+  if(h.startsWith('tel:')){e.preventDefault();toast('Demo: this would call '+h.slice(4));return;}
+  if(h==='#'){e.preventDefault();}}}
+ while(el&&el!==root()){if(el._h&&el._h[type]){el._h[type](e);return;}el=el.parentNode;}};}
+['click','input','change'].forEach(t=>root().addEventListener(t,handler(t)));
+function setPlan(plan,start){APP.plan=plan;document.body.dataset.plan=plan;
+ document.getElementById('chooser').hidden=true;document.getElementById('app').hidden=false;
+ document.getElementById('planlabel').textContent=plan==='free'?'Free plan':'Premium plan';
+ const tabs=document.querySelector('.tabs');tabs.innerHTML='';
+ Object.keys(SCREENS[plan]).forEach(k=>{const b=document.createElement('button');b.textContent=SCREENS[plan][k].label;b.dataset.s=k;b.onclick=()=>APP.go(k);tabs.appendChild(b);});
+ APP.go(start&&SCREENS[plan][start]?start:'Main');}
+document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>setPlan(b.dataset.pick));
+document.getElementById('switch').onclick=()=>{document.getElementById('app').hidden=true;document.getElementById('chooser').hidden=false;};
+
+</script>
+</body>
+</html>
